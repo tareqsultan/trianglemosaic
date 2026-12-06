@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circle lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet compass-and-ruler bench
+   IDEA: divide a circle, join every step-th point, and the tile falls out of the star
+   PICTURE: the circle with its star, one slice and its mirror twin lit up
+   COLOUR and TYPE: lapis night, teal and coral twins, white lines; Reem Kufi + Plex Sans
+   LAYOUT: drawing on top, two steppers, the slice's angles, then challenges */
+:root{--bg:#0f1f55;--panel:#132462;--ink:#eef2ff;--muted:#a8b3d6;--acc:#12b3a8;--coral:#e0785a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:14px max(4vw,14px) 28px}
+h1{font:700 clamp(24px,5vw,32px)/1.1 "Reem Kufi",sans-serif;margin:4px 0 6px}
+.embed h1{display:none}
+p.lead{margin:0 0 10px;color:var(--muted);font-size:15px;max-width:60ch}
+.fig{position:relative;aspect-ratio:1/1;max-height:62vh;margin:0 auto;width:min(100%,62vh)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.step{background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 12px}
+.step label{display:block;font-size:13px;color:var(--muted)}
+.step .row{display:flex;align-items:center;gap:8px;margin-top:4px}
+.step output{flex:1;text-align:center;font:500 30px/1 "Reem Kufi",sans-serif;font-variant-numeric:tabular-nums}
+button{font:500 15px "IBM Plex Sans",sans-serif;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+button.pri{background:var(--acc);border-color:var(--acc);color:#04211f}
+.res{margin-top:10px;background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px}
+.angles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.angles div{background:rgba(255,255,255,.05);border-radius:10px;padding:8px 4px}
+.angles b{display:block;font:500 clamp(22px,6vw,30px)/1.1 "Reem Kufi",sans-serif;font-variant-numeric:tabular-nums}
+.angles small{color:var(--muted);font-size:13px}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ch{margin-top:12px}
+.ch h2{font:500 18px/1.2 "Reem Kufi",sans-serif;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:14px}
+.chips button.done{border-color:var(--acc);color:#7ff0e6}
+.found{min-height:1.4em;margin-top:8px;font-size:15px;color:#7ff0e6}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;color:#16307a;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:420px){.step output{font-size:26px}}
+dialog{border:1px solid rgba(255,255,255,.25);border-radius:16px;background:#14245e;color:var(--ink);padding:18px;width:min(420px,94vw)}
+dialog::backdrop{background:rgba(5,10,30,.6)}
+dialog h2{font:500 20px/1.2 "Reem Kufi",sans-serif;margin:0 0 8px}
+dialog p{font-size:14px;color:var(--muted);margin:0 0 10px}
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.frow.end{justify-content:flex-end}
+#wR,#wH,#fR{width:80px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:var(--ink);text-align:center;font-size:16px}
+.finfo{min-height:2.4em}.finfo.bad{color:#ffb4b4}
+.cols{display:grid;gap:6px;margin-top:10px}
+.cols>span:first-child{font-size:13px;color:var(--muted)}
+.sw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sw small{font-size:12px;color:var(--muted);min-width:62px}
+.sw button{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+.sw button[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
+.sw input[type=color]{width:40px;height:36px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:none;padding:2px}
+</style>
+</head>
+<body>
+<script>if(self!==top)document.documentElement.classList.add("embed")</script>
+<div class="wrap">
+  <h1>Circle lab</h1>
+  <p class="lead">Divide a circle into points, then join each point to the one a few steps ahead. A star appears, and one slice of it, from the centre to a tip, is a tile. Change the two numbers and watch the tile change.</p>
+  <div class="fig"><svg id="v" viewBox="0 0 400 400" role="img" aria-label="Circle divided into points with a star and one highlighted slice"></svg></div>
+  <div class="ctl">
+    <div class="step"><label for="nOut">Points on the circle</label><div class="row"><button id="nDn" aria-label="Fewer points">−</button><output id="nOut">6</output><button id="nUp" aria-label="More points">+</button></div></div>
+    <div class="step"><label for="mOut">Join every … point</label><div class="row"><button id="mDn" aria-label="Smaller step">−</button><output id="mOut">1</output><button id="mUp" aria-label="Bigger step">+</button></div></div>
+  </div>
+  <div class="res">
+    <div class="angles">
+      <div><b id="aC">15°</b><small>at the centre</small></div>
+      <div><b id="aT">45°</b><small>at the tip</small></div>
+      <div><b id="aI">120°</b><small>inside corner</small></div>
+    </div>
+    <p class="note" id="desc"></p>
+    <div class="cols" id="cols"><span>Colours</span><span class="sw" id="swA"></span><span class="sw" id="swB"></span></div>
+    <div class="acts"><button class="pri" id="use2d">Use this tile in 2D</button><button class="pri" id="wingB">Print star wings (3D stones)</button><button id="foldB">Print 3D star to fold</button><button id="twinB" aria-pressed="true">Show twin</button><button id="allB" aria-pressed="true">Show all slices</button></div>
+  </div>
+  <div class="ch">
+    <h2>Find the circle for…</h2>
+    <div class="chips" id="chips"></div>
+    <div class="found" id="found" aria-live="polite"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="wingD" aria-labelledby="wingT">
+  <h2 id="wingT">Star wings: print or 3D file</h2>
+  <p>One closed 3D stone per page, one for each point of the star. Each stone has four outer faces and two grey glue faces. Glue the stones together on their glue faces and the star is complete.</p>
+  <div class="frow"><label for="wR">Centre to tip</label><input type="number" id="wR" min="30" max="120" step="1" value="70"> mm</div>
+  <div class="frow"><label for="wH">Thickness at the centre</label><input type="number" id="wH" min="6" max="80" step="1" value="30"> mm</div>
+  <div class="frow"><label><input type="checkbox" id="wCol" checked> Print colours</label></div>
+  <p class="finfo" id="wInfo"></p>
+  <div class="frow end"><button id="wCancel">Cancel</button><button id="wStl">Export STL</button><button class="pri" id="wGo">Download PDF</button></div>
+</dialog>
+<dialog id="foldD" aria-labelledby="foldT">
+  <h2 id="foldT">3D star to fold and glue</h2>
+  <p>Two copies of this star: fold each one so its centre rises, then glue them back to back. Every point gets four faces. The PDF has the instructions on the first page.</p>
+  <div class="frow"><label for="fR">Centre to tip</label><input type="number" id="fR" min="30" max="90" step="1" value="60"> mm</div>
+  <div class="frow"><label><input type="checkbox" id="fCol" checked> Print colours</label></div>
+  <p class="finfo" id="fInfo"></p>
+  <div class="frow end"><button id="fCancel">Cancel</button><button class="pri" id="fGo">Download PDF</button></div>
+</dialog>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.PI/180,svg=$('v');
+let n=6,m=1,twin=true,all=true,colA='#12b3a8',colB='#e0785a';
+try{const c=JSON.parse(localStorage.getItem('tm-circle-cols')||'null');if(c&&/^#[0-9a-f]{6}$/i.test(c.a)&&/^#[0-9a-f]{6}$/i.test(c.b)){colA=c.a;colB=c.b}}catch(e){}
+const TARGETS=[{t:'120 · 45 · 15',a:[15,45,120]},{t:'126 · 36 · 18',a:[36,18,126]},{t:'90 · 60 · 30',a:[30,60,90]},{t:'90 · 45 · 45',a:[45,45,90]},{t:'135 · 30 · 15',a:[15,30,135]},{t:'108 · 54 · 18',a:[18,54,108]}];
+let solved={};try{solved=JSON.parse(localStorage.getItem('tm-circle-solved')||'{}')||{}}catch(e){}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const fmt=x=>{const r=Math.round(x*100)/100;return(Number.isInteger(r)?r:r.toFixed(2).replace(/0$/,''))+'°'};
+const maxM=()=>Math.ceil(n/2)-1;
+function angles(){const c=180/n,t=90-180*m/n,i=180-c-t;return[c,t,i]}
+function pt(r,deg){return[200+r*Math.cos(deg*R),200+r*Math.sin(deg*R)]}
+const P=a=>a.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
+function draw(){
+  const Ro=170,r=Ro*Math.cos(180*m/n*R)/Math.cos(180*(m-1)/n*R),th=k=>-90+360*k/n,ih=k=>-90+360*k/n+180/n;
+  let o='<circle cx="200" cy="200" r="'+Ro+'" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.2"/>';
+  if(all)for(let k=0;k<n;k++){o+='<polygon points="'+P([[200,200],pt(Ro,th(k)),pt(r,ih(k))])+'" fill="'+colA+'" fill-opacity=".16"/>'+'<polygon points="'+P([[200,200],pt(r,ih(k)),pt(Ro,th(k+1))])+'" fill="'+colB+'" fill-opacity=".16"/>'}
+  const g=gcd(n,m);
+  for(let s=0;s<g;s++){const pts=[];let k=s;do{pts.push(pt(Ro,th(k)));k=(k+m)%n}while(k!==s);o+='<polygon points="'+P(pts)+'" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.4" stroke-linejoin="round"/>'}
+  const A=[200,200],T=pt(Ro,th(0)),I=pt(r,ih(0)),T2=pt(Ro,th(1));
+  if(twin)o+='<polygon points="'+P([A,I,T2])+'" fill="'+colB+'" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>';
+  o+='<polygon points="'+P([A,T,I])+'" fill="'+colA+'" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>';
+  for(let k=0;k<n;k++){const p=pt(Ro,th(k));o+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(k===0?5:3.2)+'" fill="#fff"/>'}
+  o+='<circle cx="200" cy="200" r="3.5" fill="#fff"/>';
+  svg.innerHTML=o;
+}
+function update(){
+  m=Math.max(1,Math.min(maxM(),m));
+  $('nOut').textContent=n;$('mOut').textContent=m;
+  $('nDn').disabled=n<=3;$('nUp').disabled=n>=36;$('mDn').disabled=m<=1;$('mUp').disabled=m>=maxM();
+  const [c,t,i]=angles();$('aC').textContent=fmt(c);$('aT').textContent=fmt(t);$('aI').textContent=fmt(i);
+  const g=gcd(n,m),shape=m===1?'a regular '+n+'-sided polygon':g>1?'a star made of '+g+' overlapping '+(n/g===3?'triangles':n/g===4?'squares':(n/g)+'-sided shapes'):'a '+n+'-pointed star';
+  $('desc').textContent=n+' points, joined every '+m+': '+shape+'. Its '+(2*n)+' slices, the tile and its mirror twin in turn, close the circle exactly.';
+  draw();check();
+}
+function check(){const a=angles().map(x=>Math.round(x*100)/100);
+  const hit=TARGETS.find(T=>Math.abs(T.a[0]-a[0])<.01&&Math.abs(T.a[1]-a[1])<.01&&Math.abs(T.a[2]-a[2])<.01);
+  if(hit){if(!solved[hit.t]){solved[hit.t]=[n,m];try{localStorage.setItem('tm-circle-solved',JSON.stringify(solved))}catch(e){}}
+    $('found').textContent='Found it: '+hit.t+' comes from '+n+' points joined every '+m+'.'}
+  else $('found').textContent='';
+  $('chips').innerHTML=TARGETS.map(T=>'<button class="'+(solved[T.t]?'done':'')+'" data-t="'+T.t+'">'+(solved[T.t]?'✓ ':'')+T.t+'</button>').join('');
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const T=TARGETS.find(x=>x.t===b.dataset.t);
+  $('found').textContent=solved[T.t]?'You found this one: '+solved[T.t][0]+' points, every '+solved[T.t][1]+'.':'Target '+T.t+'. Hint: the centre angle is 180 ÷ points.'});
+$('nUp').onclick=()=>{n=Math.min(36,n+1);update()};$('nDn').onclick=()=>{n=Math.max(3,n-1);update()};
+$('mUp').onclick=()=>{m++;update()};$('mDn').onclick=()=>{m--;update()};
+$('twinB').onclick=()=>{twin=!twin;$('twinB').setAttribute('aria-pressed',twin);draw()};
+$('allB').onclick=()=>{all=!all;$('allB').setAttribute('aria-pressed',all);draw()};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+$('use2d').onclick=()=>{const [c,t,i]=angles().map(x=>Math.round(x*1e4)/1e4);
+  let d={};try{d=JSON.parse(localStorage.getItem('mosaic-15-45-120')||'{}')||{}}catch(e){}
+  d.ang=[c,t,i];if(!Array.isArray(d.pieces))d.pieces=[];
+  try{localStorage.setItem('mosaic-15-45-120',JSON.stringify(d))}catch(e){toast('Could not reach the 2D tab here');return}
+  if(parent!==self)parent.postMessage({tm:'reload2d'},'*');
+  toast('Sent '+fmt(c)+' · '+fmt(t)+' · '+fmt(i)+' to the 2D tab')};
+
+/* ---------- 3D star net: two folded halves glued back to back ---------- */
+const PW=210,PH=297,PT=72/25.4;
+function starPts(cx,cy,Rmm){const r=Rmm*Math.cos(180*m/n*R)/Math.cos(180*(m-1)/n*R),T=[],I=[];
+  for(let k=0;k<n;k++){const a=(-90+360*k/n)*R,b=a+180/n*R;T.push([cx+Rmm*Math.cos(a),cy+Rmm*Math.sin(a)]);I.push([cx+r*Math.cos(b),cy+r*Math.sin(b)])}return{T,I,r}}
+function hex(h){const v=parseInt(h.slice(1),16);return[(v>>16&255)/255,(v>>8&255)/255,(v&255)/255]}
+const fnum=x=>(Math.round(x*100)/100).toString(),X=x=>fnum(x*PT),Y=y=>fnum((PH-y)*PT);
+function poly(pts,fill,stroke){let s='';if(fill)s+=fill.map(fnum).join(' ')+' rg\n';s+=pts.map((p,i)=>X(p[0])+' '+Y(p[1])+(i?' l':' m')).join('\n')+'\nh '+(fill&&stroke?'B':fill?'f':'S')+'\n';return s}
+function line(p,q,style){return(style==='m'?'[3 1.5 0.6 1.5] 0 d':style==='v'?'[2.5 2] 0 d':'[] 0 d')+' '+X(p[0])+' '+Y(p[1])+' m '+X(q[0])+' '+Y(q[1])+' l S [] 0 d\n'}
+const txt=(x,y,size,t)=>'BT /F1 '+size+' Tf '+X(x)+' '+Y(y)+' Td ('+String(t).replace(/[\\()]/g,c=>'\\'+c).replace(/[^\x20-\x7e]/g,'')+') Tj ET\n';
+function starPage(cx,cy,Rmm,tabs,col,label){const S=starPts(cx,cy,Rmm),c=[cx,cy];let s='0.15 0.15 0.15 RG 0.6 w 1 j\n';
+  const outline=[];for(let k=0;k<n;k++)outline.push(S.T[k],S.I[k]);
+  if(tabs){const w=7;for(let k=0;k<2*n;k++){const P=outline[k],Q=outline[(k+1)%(2*n)],dx=Q[0]-P[0],dy=Q[1]-P[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+    let nx=uy,ny=-ux;const mx=(P[0]+Q[0])/2-cx,my=(P[1]+Q[1])/2-cy;if(nx*mx+ny*my<0){nx=-nx;ny=-ny}
+    const ins=Math.min(w*1.3,L*.3);s+=poly([P,Q,[Q[0]+nx*w-ux*ins,Q[1]+ny*w-uy*ins],[P[0]+nx*w+ux*ins,P[1]+ny*w+uy*ins]],col?[.93,.93,.93]:null,true)}}
+  for(let k=0;k<n;k++){const T=S.T[k],I=S.I[k],Ip=S.I[(k-1+n)%n];
+    s+=poly([c,Ip,T],col?hex(colA):null,false)+poly([c,T,I],col?hex(colB):null,false)}
+  s+='0.15 0.15 0.15 RG 0.8 w\n'+poly(outline,null,true);
+  s+='0.1 0.1 0.1 RG 0.6 w\n';for(let k=0;k<n;k++){s+=line(c,S.T[k],'m')+line(c,S.I[k],'v')}
+  if(tabs){s+='0.1 0.1 0.1 RG 0.5 w\n';for(let k=0;k<2*n;k++)s+=line(outline[k],outline[(k+1)%(2*n)],'m')}
+  s+='0 0 0 rg\n'+txt(cx-28,cy+Rmm+9,9,label);return s}
+function bar(){const x=12,y=12;return'0 0 0 RG 0.8 w '+X(x)+' '+Y(y)+' m '+X(x+50)+' '+Y(y)+' l S '+X(x)+' '+Y(y-1.5)+' m '+X(x)+' '+Y(y+1.5)+' l S '+X(x+50)+' '+Y(y-1.5)+' m '+X(x+50)+' '+Y(y+1.5)+' l S\n0 0 0 rg\n'+txt(x+54,y+1,8,'50 mm - print at 100% (actual size)')}
+function makeFoldPDF(Rmm,col){const [ca,ta,ia]=angles(),pages=[];
+  let p1=bar()+'0 0 0 rg\n'+txt(12,26,16,'3D star to fold and glue')+txt(12,33,9,n+' points joined every '+m+'  -  tile angles '+fnum(ca)+' / '+fnum(ta)+' / '+fnum(ia)+' deg  -  centre to tip '+Rmm+' mm');
+  const steps=['1  Print every page at 100% (actual size). The bar at the top must measure 50 mm.','2  Cut out each star along the solid outline. On star B also cut around the grey glue tabs.','   Do not cut the dashed lines: they are folds.','3  Score every fold line with a ruler and an empty pen so it folds cleanly.','4  Mountain folds ( - . - ) run from the centre to the tips: fold them away from you.','   Valley folds ( - - - ) run from the centre to the inner corners: fold them toward you.','5  Push the inner corners gently toward the centre until the centre rises into a peak.','   Shape both stars the same way, with the printed side outside.','6  On star B fold every tab back. Put glue on the tabs and press star A onto them,','   tip on tip, with both peaks pointing outward. Close the last edges slowly.','   Each point of the finished star has four faces.'];
+  steps.forEach((t,i)=>p1+=txt(12,44+i*6,9.5,t));
+  p1+='0.1 0.1 0.1 RG 0.6 w\n'+line([14,118],[44,118],'m')+txt(48,119,9,'mountain fold')+line([90,118],[120,118],'v')+txt(124,119,9,'valley fold');
+  const fits=130+2*Rmm+22<=PH;
+  if(fits){p1+=starPage(PW/2,130+Rmm+6,Rmm,false,col,'Star A');pages.push(p1);pages.push(bar()+starPage(PW/2,PH/2+4,Rmm,true,col,'Star B - with glue tabs'))}
+  else{pages.push(p1);pages.push(bar()+starPage(PW/2,PH/2,Rmm,false,col,'Star A'));pages.push(bar()+starPage(PW/2,PH/2,Rmm,true,col,'Star B - with glue tabs'))}
+  const objs=[],add=o=>{objs.push(o);return objs.length},cat=add(''),pg=add(''),font=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'),kids=[];
+  pages.forEach(st=>{const c=add('<< /Length '+st.length+' >>\nstream\n'+st+'endstream');kids.push(add('<< /Type /Page /Parent '+pg+' 0 R /MediaBox [0 0 '+fnum(PW*PT)+' '+fnum(PH*PT)+'] /Resources << /Font << /F1 '+font+' 0 R >> >> /Contents '+c+' 0 R >>'))});
+  objs[cat-1]='<< /Type /Catalog /Pages '+pg+' 0 R >>';objs[pg-1]='<< /Type /Pages /Kids ['+kids.map(k=>k+' 0 R').join(' ')+'] /Count '+kids.length+' >>';
+  let out='%PDF-1.4\n';const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
+  const xr=out.length;out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root '+cat+' 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  return{blob:new Blob([out],{type:'application/pdf'}),pages:pages.length}}
+async function saveHere(filename,data){let dl=null;try{if(window.claude&&typeof window.claude.use==='function')dl=await window.claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename,data});return{ok:true}}catch(err){const c=err&&err.code;return{ok:false,code:(c==='rejected_extension'||c==='extension_not_enabled')?'ext':c,msg:c==='declined'?'Download cancelled':c==='host_unavailable'?'This app cannot save files':(c==='rejected_extension'||c==='extension_not_enabled')?'':'Saving is not available here'}}}
+  try{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{ok:true}}catch(e){return{ok:false,msg:'Saving is not available here'}}}
+const waits={};window.addEventListener('message',e=>{const d=e.data;if(e.source!==parent||!d||d.tm!=='saved'||!waits[d.id])return;waits[d.id](d);delete waits[d.id]});
+function offer(filename,data){if(parent!==self)return new Promise(res=>{const id=String(Math.random());waits[id]=res;parent.postMessage({tm:'save',id,filename,data},'*');setTimeout(()=>{if(waits[id]){delete waits[id];saveHere(filename,data).then(res)}},12000)});return saveHere(filename,data)}
+function fInfo(){const v=+$('fR').value,e=$('fInfo');if(!(v>=30&&v<=90)){e.textContent='Enter a size between 30 and 90 mm.';e.className='finfo bad';$('fGo').disabled=true;return}
+  e.className='finfo';$('fGo').disabled=false;const two=130+2*v+22<=PH;e.textContent='Finished star about '+(2*v)+' mm across. '+(two?'Two pages: instructions with star A, then star B.':'Three pages: instructions, star A, star B.')}
+/* ---------- wings: each point of the star as a closed 6-face stone (4 outer faces, 2 glue faces) ---------- */
+function wingNet(Rmm,Hmm){const r=Rmm*Math.cos(180*m/n*R)/Math.cos(180*(m-1)/n*R),h=180/n*R,half=Hmm/2;
+  const P3={T:[Rmm,0,0],L:[r*Math.cos(-h),r*Math.sin(-h),0],Rr:[r*Math.cos(h),r*Math.sin(h),0],U:[0,0,half],D:[0,0,-half]};
+  const d3=(a,b)=>Math.hypot(P3[a][0]-P3[b][0],P3[a][1]-P3[b][1],P3[a][2]-P3[b][2]);
+  const pos={};const faces=[];
+  function place(f,a,b,c,side){/* a,b already placed; put c on the side opposite to point 'side' */
+    const A=pos[f+a]||pos[a],B=pos[f+b]||pos[b];}
+  /* unfold: fan of the four outer faces around the tip T, then the two glue faces on the outer edges at U */
+  const v2={};const P=(k,p)=>{v2[k]=p;return p};
+  function third(A,B,da,db,away){const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy),x=(da*da-db*db+L*L)/(2*L),y=Math.sqrt(Math.max(0,da*da-x*x)),ux=dx/L,uy=dy/L;
+    const c1=[A[0]+ux*x-uy*y,A[1]+uy*x+ux*y],c2=[A[0]+ux*x+uy*y,A[1]+uy*x-ux*y];
+    if(!away)return c1;const s=p=>(B[0]-A[0])*(p[1]-A[1])-(B[1]-A[1])*(p[0]-A[0]);return Math.sign(s(c1))!==Math.sign(s(away))?c1:c2}
+  const T=[0,0],U=[d3('T','U'),0];
+  const L1=third(T,U,d3('T','L'),d3('U','L'));
+  const R1=third(T,U,d3('T','Rr'),d3('U','Rr'),L1);
+  const D1=third(T,L1,d3('T','D'),d3('L','D'),U);
+  const D2=third(T,R1,d3('T','D'),d3('Rr','D'),U);
+  const DL=third(U,L1,d3('U','D'),d3('L','D'),T);
+  const DR=third(U,R1,d3('U','D'),d3('Rr','D'),T);
+  faces.push({p:[T,L1,U],k:'out',c:colA},{p:[T,U,R1],k:'out',c:colB},{p:[T,D1,L1],k:'out',c:colB},{p:[T,R1,D2],k:'out',c:colA},{p:[U,L1,DL],k:'glue'},{p:[U,DR,R1],k:'glue'});
+  const folds=[[T,U],[T,L1],[T,R1],[U,L1],[U,R1]];
+  const tabs=[[D2,T],[L1,DL],[DL,U],[R1,DR]];
+  return{faces,folds,tabs,dims:{r,TU:d3('T','U'),TL:d3('T','L')}}}
+function tabPoly(P,Q,ref,w){const dx=Q[0]-P[0],dy=Q[1]-P[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;let nx=-uy,ny=ux;
+  if((ref[0]-P[0])*nx+(ref[1]-P[1])*ny>0){nx=-nx;ny=-ny}const ins=Math.min(w*1.1,L*.3);return[P,Q,[Q[0]+nx*w-ux*ins,Q[1]+ny*w-uy*ins],[P[0]+nx*w+ux*ins,P[1]+ny*w+uy*ins]]}
+function wingLayout(Rmm,Hmm){const N=wingNet(Rmm,Hmm),w=7,all=[];
+  const cen=f=>[(f.p[0][0]+f.p[1][0]+f.p[2][0])/3,(f.p[0][1]+f.p[1][1]+f.p[2][1])/3];
+  const owner=(P,Q)=>N.faces.find(f=>f.p.includes(P)&&f.p.includes(Q));
+  const tabs=N.tabs.map(([P,Q])=>tabPoly(P,Q,cen(owner(P,Q)),w));
+  N.faces.forEach(f=>all.push(...f.p));tabs.forEach(t=>all.push(...t));
+  const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),bw=Math.max(...xs)-Math.min(...xs),bh=Math.max(...ys)-Math.min(...ys);
+  let rot=0;if(bw>bh)rot=Math.PI/2;
+  const rp=p=>[p[0]*Math.cos(rot)-p[1]*Math.sin(rot),p[0]*Math.sin(rot)+p[1]*Math.cos(rot)];
+  const R2=all.map(rp),x0=Math.min(...R2.map(p=>p[0])),y0=Math.min(...R2.map(p=>p[1])),W2=Math.max(...R2.map(p=>p[0]))-x0,H2=Math.max(...R2.map(p=>p[1]))-y0;
+  const fitW=PW-24,fitH=PH-70;if(W2>fitW||H2>fitH)return{err:'This stone is '+W2.toFixed(0)+' × '+H2.toFixed(0)+' mm and does not fit on A4. Make it smaller.'};
+  const ox=(PW-W2)/2-x0,oy=58+(fitH-H2)/2-y0,tr=p=>{const q=rp(p);return[q[0]+ox,q[1]+oy]};
+  return{faces:N.faces.map(f=>({...f,p:f.p.map(tr)})),folds:N.folds.map(e=>e.map(tr)),tabs:tabs.map(t=>t.map(tr)),W:W2,H:H2}}
+function glueMark(f){const c=[(f.p[0][0]+f.p[1][0]+f.p[2][0])/3,(f.p[0][1]+f.p[1][1]+f.p[2][1])/3];return'0 0 0 rg\n'+txt(c[0]-5,c[1]+1.2,9,'GLUE')}
+function makeWingPDF(Rmm,Hmm,col){const L=wingLayout(Rmm,Hmm);if(L.err)return L;const pages=[];
+  for(let k=1;k<=n;k++){let s=bar()+'0 0 0 rg\n'+txt(12,24,14,'Star wing '+k+' of '+n+'   ('+n+' points, every '+m+', centre to tip '+Rmm+' mm)');
+    ['Cut on the solid lines, around the grey tabs too. Do not cut the dashed lines.','Score and fold every dashed line back, printed side out. Glue the tabs inside to close the stone.','Make all '+n+' stones. Glue the grey GLUE faces of neighbouring stones together, tips pointing out.'].forEach((t,i)=>s+=txt(12,31+i*5.5,9,t));
+    s+='0.15 0.15 0.15 RG 0.6 w 1 j\n';
+    L.tabs.forEach(t=>{s+=poly(t,col?[.88,.88,.88]:null,true)+'0 0 0 rg\n';const c=[(t[0][0]+t[1][0]+t[2][0]+t[3][0])/4,(t[0][1]+t[1][1]+t[2][1]+t[3][1])/4];s+=txt(c[0]-3.5,c[1]+1,6,'glue')});
+    L.faces.forEach(f=>{s+=poly(f.p,f.k==='glue'?(col?[.8,.8,.8]:null):col?hex(f.c):null,false)});
+    s+='0.15 0.15 0.15 RG 0.8 w\n';
+    const edges=[];L.faces.forEach(f=>{for(let i=0;i<3;i++)edges.push([f.p[i],f.p[(i+1)%3]])});
+    const isFold=(P,Q)=>L.folds.some(([a,b])=>(a===P&&b===Q)||(a===Q&&b===P)),isTab=(P,Q)=>L.tabs.some(t=>(t[0]===P&&t[1]===Q)||(t[0]===Q&&t[1]===P));
+    edges.forEach(([P,Q])=>{if(isFold(P,Q))return;s+=line(P,Q,isTab(P,Q)?'v':'')});
+    s+='0.1 0.1 0.1 RG 0.6 w\n';L.folds.forEach(([P,Q])=>s+=line(P,Q,'v'));
+    L.faces.filter(f=>f.k==='glue').forEach(f=>s+=glueMark(f));
+    pages.push(s)}
+  const objs=[],add=o=>{objs.push(o);return objs.length},cat=add(''),pg=add(''),font=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'),kids=[];
+  pages.forEach(st=>{const c=add('<< /Length '+st.length+' >>\nstream\n'+st+'endstream');kids.push(add('<< /Type /Page /Parent '+pg+' 0 R /MediaBox [0 0 '+fnum(PW*PT)+' '+fnum(PH*PT)+'] /Resources << /Font << /F1 '+font+' 0 R >> >> /Contents '+c+' 0 R >>'))});
+  objs[cat-1]='<< /Type /Catalog /Pages '+pg+' 0 R >>';objs[pg-1]='<< /Type /Pages /Kids ['+kids.map(k=>k+' 0 R').join(' ')+'] /Count '+kids.length+' >>';
+  let out='%PDF-1.4\n';const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
+  const xr=out.length;out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root '+cat+' 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  return{blob:new Blob([out],{type:'application/pdf'}),pages:pages.length,W:L.W,H:L.H}}
+function wInfo(){const R0=+$('wR').value,H0=+$('wH').value,e=$('wInfo');
+  if(!(R0>=30&&R0<=120)||!(H0>=6&&H0<=80)){e.textContent='Enter a tip size of 30 to 120 mm and a thickness of 6 to 80 mm.';e.className='finfo bad';$('wGo').disabled=true;return}
+  const L=wingLayout(R0,H0);if(L.err){e.textContent=L.err;e.className='finfo bad';$('wGo').disabled=true;return}
+  e.className='finfo';$('wGo').disabled=false;e.textContent=n+' pages, one stone each. Finished star about '+(2*R0)+' mm across and '+H0+' mm thick at the centre.'}
+$('wingB').onclick=()=>{wInfo();$('wingD').showModal()};$('wCancel').onclick=()=>$('wingD').close();['wR','wH'].forEach(id=>$(id).addEventListener('input',wInfo));
+$('wGo').onclick=async()=>{const P=makeWingPDF(+$('wR').value,+$('wH').value,$('wCol').checked);if(P.err){wInfo();return}$('wingD').close();
+  const r=await offer('star-'+n+'-'+m+'-wings.pdf',P.blob);toast(r.ok?'Saved the PDF':(r.msg||'Could not save the file'))};
+/* ---------- colours for the tile and its twin ---------- */
+const PAL=['#12b3a8','#e0785a','#16307a','#e9b949','#c8473b','#2f8f5b','#8a8d96','#f2f2ee','#1b1b1f'];
+function swUI(){[['swA','Tile',colA,'a'],['swB','Twin',colB,'b']].forEach(([id,lab,cur,k])=>{
+  $(id).innerHTML='<small>'+lab+'</small>'+PAL.map(c=>'<button data-k="'+k+'" data-c="'+c+'" style="background:'+c+'" aria-label="'+lab+' colour '+c+'" aria-pressed="'+(c===cur)+'"></button>').join('')+'<input type="color" data-k="'+k+'" value="'+cur+'" aria-label="'+lab+' custom colour">'})}
+function setCol(k,c){if(!/^#[0-9a-f]{6}$/i.test(c))return;if(k==='a')colA=c;else colB=c;try{localStorage.setItem('tm-circle-cols',JSON.stringify({a:colA,b:colB}))}catch(e){}swUI();draw()}
+$('cols').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)setCol(b.dataset.k,b.dataset.c)});
+$('cols').addEventListener('input',e=>{const t=e.target;if(t.type==='color')setCol(t.dataset.k,t.value)});
+swUI();
+/* ---------- STL of the assembled star: 4 outer faces per wing, closed solid, millimetres ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let k=0;k<256;k++){let c=k;for(let j=0;j<8;j++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[k]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipOne(name,bytes){const nm=new TextEncoder().encode(name),c=crc32(bytes),len=bytes.length;
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(12,33,true);lh.setUint32(14,c,true);lh.setUint32(18,len,true);lh.setUint32(22,len,true);lh.setUint16(26,nm.length,true);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(14,33,true);ch.setUint32(16,c,true);ch.setUint32(20,len,true);ch.setUint32(24,len,true);ch.setUint16(28,nm.length,true);
+  const ed=new DataView(new ArrayBuffer(22));ed.setUint32(0,0x06054b50,true);ed.setUint16(8,1,true);ed.setUint16(10,1,true);ed.setUint32(12,46+nm.length,true);ed.setUint32(16,30+nm.length+len,true);
+  return new Blob([lh,nm,bytes,ch,nm,ed])}
+function starSTL(Rmm,Hmm){const r=Rmm*Math.cos(180*m/n*R)/Math.cos(180*(m-1)/n*R),h=180/n*R,U=[0,0,Hmm/2],D=[0,0,-Hmm/2],tris=[];
+  for(let k=0;k<n;k++){const a=(360*k/n)*R,T=[Rmm*Math.cos(a),Rmm*Math.sin(a),0],L=[r*Math.cos(a-h),r*Math.sin(a-h),0],Rr=[r*Math.cos(a+h),r*Math.sin(a+h),0];
+    tris.push([T,L,U],[T,U,Rr],[T,D,L],[T,Rr,D])}
+  const sub=(p,q)=>p.map((v,i)=>v-q[i]),cr=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+  const buf=new ArrayBuffer(84+50*tris.length),dv=new DataView(buf),hd='Triangle Mosaic star '+n+'/'+m;for(let i=0;i<hd.length;i++)dv.setUint8(i,hd.charCodeAt(i));dv.setUint32(80,tris.length,true);
+  tris.forEach((t,i)=>{let [A,B,C]=t;let nr=cr(sub(B,A),sub(C,A));const cx=(A[0]+B[0]+C[0])/3,cy=(A[1]+B[1]+C[1])/3,cz=(A[2]+B[2]+C[2])/3;
+    if(nr[0]*cx+nr[1]*cy+nr[2]*cz<0){[B,C]=[C,B];nr=nr.map(x=>-x)}const L2=Math.hypot(...nr)||1;let o=84+50*i;
+    [nr.map(x=>x/L2),A,B,C].forEach(v=>{v.forEach(x=>{dv.setFloat32(o,x,true);o+=4})})});
+  return new Uint8Array(buf)}
+$('wStl').onclick=async()=>{const R0=+$('wR').value,H0=+$('wH').value;if(!(R0>=30&&R0<=120)||!(H0>=6&&H0<=80)){wInfo();return}
+  const bytes=starSTL(R0,H0),name='star-'+n+'-'+m+'.stl';$('wingD').close();
+  let r=await offer(name,new Blob([bytes]));if(!r.ok&&r.code==='ext')r=await offer('star-'+n+'-'+m+'-stl.zip',zipOne(name,bytes));
+  toast(r.ok?'Saved the 3D star':(r.msg||'Could not save the file'))};
+$('foldB').onclick=()=>{fInfo();$('foldD').showModal()};$('fCancel').onclick=()=>$('foldD').close();$('fR').addEventListener('input',fInfo);
+$('fGo').onclick=async()=>{const v=+$('fR').value;if(!(v>=30&&v<=90)){fInfo();return}const P=makeFoldPDF(v,$('fCol').checked);$('foldD').close();
+  const r=await offer('star-'+n+'-'+m+'-to-fold.pdf',P.blob);toast(r.ok?'Saved the PDF':(r.msg||'Could not save the file'))};
+update();
+}
+</script>
+</body>
+</html>
