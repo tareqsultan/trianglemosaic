@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triangle arpeggiator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* IDEA: the twelve notes in circle-of-fifths order; a chord is a polygon inside;
+   turn the disk under the shape to transpose; the arpeggiator walks the shape */
+:root{--bg:#0f1f55;--panel:#132462;--ink:#eef2ff;--muted:#a8b3d6;--acc:#12b3a8;--coral:#e0785a;--gold:#e9b949}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:14px max(4vw,14px) 28px}
+h1{font:700 clamp(24px,5vw,32px)/1.1 "Reem Kufi",sans-serif;margin:4px 0 6px}
+.embed h1{display:none}
+.top{display:flex;align-items:center;gap:10px}
+.fig{position:relative;aspect-ratio:1/1;margin:6px auto 0;width:min(100%,56vh);touch-action:none;user-select:none}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.name{text-align:center;margin-top:4px}
+.name b{font:700 clamp(28px,8vw,40px)/1.1 "Reem Kufi",sans-serif}
+.name small{display:block;color:var(--muted);font-size:14px}
+.name .same{color:#7ff0e6}
+button{font:500 15px "IBM Plex Sans",sans-serif;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+button.pri,button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04211f}
+#recBtn[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#2a0c04}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.row>span.l{font-size:13px;color:var(--muted);min-width:84px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:14px;padding:0 10px}
+.panel{margin-top:12px;background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 12px}
+.panel h2{font:500 17px/1.2 "Reem Kufi",sans-serif;margin:0 0 4px}
+select{min-width:7.5em;flex:1 1 auto;min-height:44px;padding:0 8px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:#16245e;color:#fff;font:inherit}
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;margin-top:6px}
+.knobs label{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.knobs output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+#bpm{width:76px;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:var(--ink);text-align:center;font-size:16px}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:1}
+.slots button{min-width:0;padding:0 4px;font-size:15px;min-height:56px;position:relative;overflow:hidden;-webkit-touch-callout:none;user-select:none;touch-action:manipulation}
+.slots button small{display:block;font-size:11px;color:var(--muted);line-height:1}
+.slots button.now{outline:3px solid var(--gold);outline-offset:1px}
+.slots button.empty{border-style:dashed;color:var(--muted)}
+.slots button i{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--gold)}
+.slots button.hold i{width:100%;transition:width .55s linear}
+#preSel{min-width:9em}
+#preName{flex:1 1 9em;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:var(--ink);padding:0 10px;font:inherit}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+#recInfo{font-size:14px;color:var(--muted)}
+.info-b{width:44px;height:44px;border-radius:50%;padding:0;font:italic 600 20px Georgia,serif}
+.infobox{background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:4px 16px;margin:8px 0;font-size:15px}
+.infobox li{margin:4px 0}
+dialog{border:1px solid rgba(255,255,255,.25);border-radius:16px;background:#14245e;color:var(--ink);padding:16px;width:min(440px,94vw);max-height:86vh}
+dialog::backdrop{background:rgba(5,10,30,.6)}
+dialog h2{font:500 20px/1.2 "Reem Kufi",sans-serif;margin:0 0 4px}
+dialog p{font-size:14px;color:var(--muted);margin:0 0 10px}
+.plist{display:grid;gap:6px}
+.plist button{text-align:left;padding:8px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.plist b{font-weight:500}.plist span{color:var(--muted);font-size:13px;text-align:right}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;color:#16307a;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Triangle arpeggiator</h1><button class="info-b" id="infoB" aria-expanded="false" aria-controls="info" aria-label="About this tab">i</button></div>
+  <div class="infobox" id="info" hidden><ul>
+    <li>The twelve notes sit around the circle in <b>circle-of-fifths</b> order: each step clockwise is a fifth higher.</li>
+    <li>A chord is a shape inside the circle. On this circle the <b>major chord is the 120° · 45° · 15° triangle</b>, the same triangle as the mosaic tile and face 1 of the stone. The <b>minor chord is its mirror</b>, like a right and a left stone.</li>
+    <li><b>Turn the disk</b> (drag it, tap a note, or use ◀ IV and V ▶) and the shape stays still: the chord moves to a new key with the same intervals.</li>
+    <li>A <b>four-note chord is two triangles</b> that overlap on two notes: Maj7 is major + minor, 7 is major + diminished, m7 is minor + major, add9 is major + suspended. Each triangle has its own colour: teal major, coral minor, blue diminished, gold suspended or augmented.</li>
+    <li><b>Mirror</b> flips the shape across the line from the root to its fifth.</li>
+    <li>The arpeggiator plays the chord one note at a time. <b>Circle</b> plays the notes in the order they sit around the circle. <b>Groove</b> at 0 is the exact grid; turn it up for swing and a human feel.</li>
+    <li><b>Chord buttons:</b> hold a button to save the chord on the disk; tap it to switch to that chord, also while playing. With <b>Progression</b> on, the four buttons play in turn, one per bar. <b>Progressions…</b> fills the four buttons with a well-known progression in the key on the disk. <b>Save preset</b> keeps the four buttons under a name.</li>
+    <li><b>Record</b>, then <b>Export MIDI</b> to take the notes into music software.</li>
+  </ul></div>
+
+  <div class="fig" id="fig"><svg id="disk" viewBox="-120 -120 240 240" role="img" aria-label="Circle of fifths with the chord shape"></svg></div>
+  <div class="name" aria-live="polite"><b id="cName">C</b><small id="cNotes"></small><small id="cAng"></small></div>
+
+  <div class="row"><span class="l">Turn</span>
+    <button id="ivB" aria-label="Turn to the fourth (IV)">◀ IV</button>
+    <button id="vB" aria-label="Turn to the fifth (V)">V ▶</button>
+    <button id="mirB">Mirror</button>
+    <button id="playB" class="pri" aria-pressed="false">▶ Play</button>
+  </div>
+  <div class="row"><span class="l">Shape</span><div class="chips" id="shapes"></div></div>
+
+  <div class="panel">
+    <h2>Chord buttons</h2>
+    <div class="row" style="margin-top:4px"><div class="slots" id="slots"></div></div>
+    <p class="hint">Hold a button to save the current chord in it. Tap it to play that chord.</p>
+    <div class="row"><button id="progB" aria-pressed="false">Progression</button><button id="ivvB" aria-haspopup="dialog">Progressions…</button><button id="clrB">Clear</button></div>
+    <div class="row"><span class="l">Presets</span><label class="sr" for="preSel">Saved presets</label><select id="preSel"></select><button id="preLoad">Load</button><button id="preDel">Delete</button></div>
+    <div class="row"><span class="l"></span><label class="sr" for="preName">Preset name</label><input id="preName" maxlength="40" placeholder="Preset name" autocomplete="off"><button id="preSave" class="pri">Save preset</button></div>
+  </div>
+  <div class="panel">
+    <h2>Arpeggio</h2>
+    <div class="row" style="margin-top:4px">
+      <label class="sr" for="pat">Pattern</label><select id="pat"><option value="up">Up</option><option value="down">Down</option><option value="updown">Up and down</option><option value="circle">Circle</option><option value="random">Random</option><option value="chord">Chord</option></select>
+      <label class="sr" for="rate">Note length</label><select id="rate"><option value="1">1/4</option><option value="0.5">1/8</option><option value="0.3333333333">1/8 triplet</option><option value="0.25">1/16</option><option value="0.1666666667">1/16 triplet</option></select>
+      <label class="sr" for="oct">Octaves</label><select id="oct"><option value="1">1 octave</option><option value="2">2 octaves</option><option value="3">3 octaves</option></select>
+      <label class="sr" for="tim">Sound</label><select id="tim"><option value="pluck">Pluck</option><option value="bell">Bell</option><option value="synth">Synth</option><option value="organ">Organ</option></select>
+      <label for="bpm" style="font-size:13px;color:var(--muted)">BPM</label><input id="bpm" type="number" min="40" max="240" value="110" inputmode="numeric">
+    </div>
+    <div class="knobs">
+      <div><label for="regK">Register <output id="regV"></output></label><input type="range" id="regK" min="2" max="5" step="1" value="3"></div>
+      <div><label for="gateK">Gate <output id="gateV"></output></label><input type="range" id="gateK" min="10" max="100" value="60"></div>
+      <div><label for="grvK">Groove <output id="grvV"></output></label><input type="range" id="grvK" min="0" max="100" value="25"></div>
+      <div><label for="tonK">Tone <output id="tonV"></output></label><input type="range" id="tonK" min="0" max="100" value="55"></div>
+      <div><label for="revK">Reverb <output id="revV"></output></label><input type="range" id="revK" min="0" max="100" value="25"></div>
+      <div><label for="volK">Volume <output id="volV"></output></label><input type="range" id="volK" min="0" max="100" value="70"></div>
+    </div>
+  </div>
+
+
+  <div class="row"><button id="recBtn" aria-pressed="false">● Record</button><button id="midBtn" disabled>Export MIDI</button><span id="recInfo"></span></div>
+</div>
+<dialog id="progD" aria-labelledby="progT"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="progT">Progressions</h2><button id="progX2" aria-label="Close">✕</button></div><p id="progK"></p><div class="plist" id="plist"></div><div class="row" style="justify-content:flex-end"><button id="progX">Close</button></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+if(parent!==self)document.body.classList.add('embed');
+const $=id=>document.getElementById(id);
+const NAMES=['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'];           // by circle position
+const PCN=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];             // by pitch class
+const posPc=k=>((k%12+12)%12)*7%12, pcPos=s=>((s%12+12)%12)*7%12;
+const TYPES=[['Major','',[0,4,7]],['Minor','m',[0,3,7]],['Dim','dim',[0,3,6]],['Aug','aug',[0,4,8]],['Sus4','sus4',[0,5,7]],
+  ['7','7',[0,4,7,10],[[0,4,7],[4,7,10]]],['Maj7','maj7',[0,4,7,11],[[0,4,7],[4,7,11]]],['m7','m7',[0,3,7,10],[[0,3,7],[3,7,10]]],
+  ['m7♭5','m7♭5',[0,3,6,10],[[0,3,6],[3,6,10]]],['dim7','dim7',[0,3,6,9],[[0,3,6],[3,6,9]]],['add9','add9',[0,2,4,7],[[0,4,7],[0,2,7]]],['m add9','m(add9)',[0,2,3,7],[[0,3,7],[0,2,7]]],
+  ['add11','add11',[0,4,5,7],[[0,4,7],[5,7,12]]],['m add11','m(add11)',[0,3,5,7],[[0,3,7],[5,7,12]]],['6','6',[0,4,7,9],[[0,4,7],[9,12,16]]]];
+const CHIPS=12;
+// the three-note families a four-note chord is built from, with their colours
+const TRI=[['major',[0,4,7],'18,179,168'],['minor',[0,3,7],'224,120,90'],['dim',[0,3,6],'110,140,235'],['aug',[0,4,8],'233,185,73'],['sus4',[0,5,7],'233,185,73'],['sus2',[0,2,7],'233,185,73']];
+function triOf(set){const k=s=>[...s].sort((a,b)=>a-b).join();for(const r of set)for(const [nm,iv,col] of TRI){if(k(iv.map(i=>(r+i)%12))===k(set))return{r,nm,col}}return null}
+function triads(){const set=pcs(),nm=nameOf(set);
+  if(nm){const t=TYPES.find(t=>t[1]===nm.suf);return t[3]?t[3].map(iv=>iv.map(i=>(nm.root+i)%12)):[t[2].map(i=>(nm.root+i)%12)]}
+  if(set.length===3)return triOf(set)?[set]:null;
+  if(set.length===4){const sub=set.map((_,i)=>set.filter((__,j)=>j!==i)).filter(triOf);if(sub.length>=2)return sub.slice(0,2)}
+  return null}
+// state
+let root=0,          // circle position at the top of the disk
+    offs=[0,1,4],    // chord shape as circle offsets from the top
+    view=0;          // drawn rotation (animates toward root)
+const S={pat:'up',rate:.5,oct:1,tim:'pluck',bpm:110,reg:3,gate:60,grv:25,ton:55,rev:25,vol:70,slots:[null,null,null,null]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('tm-arp')||'{}'))}catch(e){}
+try{const st=JSON.parse(localStorage.getItem('tm-arp-chord')||'null');if(st&&Array.isArray(st.offs)&&st.offs.length>=3){root=st.root|0;offs=st.offs.map(n=>n|0)}}catch(e){}
+view=root;
+const store=()=>{try{localStorage.setItem('tm-arp',JSON.stringify(S));localStorage.setItem('tm-arp-chord',JSON.stringify({root,offs}))}catch(e){}};
+
+/* chord naming: the pitch-class set, matched against the shape list over all roots */
+function pcs(r=root,o=offs){return [...new Set(o.map(k=>posPc(r+k)))]}
+function nameOf(set,pref=posPc(root)){const key=[...set].sort((a,b)=>a-b).join();
+  const tryRoots=[pref,...set];
+  for(const r of tryRoots)for(const [,suf,iv] of TYPES){if(iv.map(i=>(r+i)%12).sort((a,b)=>a-b).join()===key)return {root:r,suf,iv}}
+  return null}
+function anglesOf(o){const p=[...new Set(o.map(k=>((k%12)+12)%12))].sort((a,b)=>a-b),n=p.length,g=p.map((v,i)=>((p[(i+1)%n]-v)+12)%12||12);
+  return p.map((v,i)=>180-15*(g[(i-1+n)%n]+g[i]))}
+
+/* drawing */
+const svg=$('disk');let drag=null;
+function pt(k,r){const a=(k*30-90)*Math.PI/180;return [r*Math.cos(a),r*Math.sin(a)]}
+function draw(){const tilt=view-root,sP=new Set(offs.map(k=>((k%12)+12)%12));
+  let s='<circle r="112" fill="#132462" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/><circle r="70" fill="none" stroke="#fff" stroke-opacity=".12"/>';
+  s+='<g id="spin" transform="rotate('+(-view*30)+')">';
+  for(let k=0;k<12;k++){const [x,y]=pt(k,112),[x2,y2]=pt(k,70),[lx,ly]=pt(k+0,92),onC=sP.has(((k-root)%12+12)%12);
+    const a1=pt(k-.5,112),a2=pt(k+.5,112),b1=pt(k+.5,70),b2=pt(k-.5,70);
+    s+='<path data-k="'+k+'" d="M'+a1+' A112 112 0 0 1 '+a2+' L'+b1+' A70 70 0 0 0 '+b2+'Z" fill="'+(onC?'rgba(18,179,168,.18)':'rgba(255,255,255,0)')+'" stroke="#fff" stroke-opacity=".12" style="cursor:pointer"/>';
+    s+='<text x="'+lx+'" y="'+ly+'" transform="rotate('+(view*30)+' '+lx+' '+ly+')" text-anchor="middle" dominant-baseline="central" font-family="Reem Kufi,sans-serif" font-size="'+(NAMES[k].length>1?15:18)+'" fill="'+(onC?'#fff':'#a8b3d6')+'" pointer-events="none">'+NAMES[k]+'</text>'}
+  s+='</g>';
+  // the shape, fixed to the screen
+  const o=[...sP].sort((a,b)=>a-b),P=o.map(k=>pt(k+tilt,66));
+  const TR=triads();
+  if(TR){TR.forEach(set=>{const t=triOf(set),Q=set.map(pc=>pt(((pcPos(pc)-root)%12+12)%12+tilt,66));
+      s+='<polygon points="'+Q.map(p=>p.join(',')).join(' ')+'" fill="rgba('+(t?t.col:'255,255,255')+','+(TR.length>1?.32:.38)+')" stroke="rgb('+(t?t.col:'255,255,255')+')" stroke-width="2.2" stroke-linejoin="round"/>'});
+    if(TR.length>1)s+='<polygon points="'+P.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1" stroke-dasharray="3 3"/>'}
+  else s+='<polygon points="'+P.map(p=>p.join(',')).join(' ')+'" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>';
+  P.forEach((p,i)=>{s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(o[i]===0?5.5:4)+'" fill="'+(o[i]===0?'#e9b949':'#fff')+'"/>'});
+  s+='<path d="M0 -119 l-5 -7 h10z" fill="#e9b949"/>';
+  if(lit!=null){const k=((lit-root)%12+12)%12;if(sP.has(k)){const [x,y]=pt(k+tilt,66);s+='<circle cx="'+x+'" cy="'+y+'" r="11" fill="none" stroke="#e9b949" stroke-width="3"/>'}}
+  svg.innerHTML=s}
+function label(){const set=pcs(),nm=nameOf(set);
+  $('cName').textContent=nm?PCN[nm.root]+nm.suf:'Shape';
+  $('cNotes').textContent=offs.slice().sort((a,b)=>((a%12+12)%12)-((b%12+12)%12)).map(k=>NAMES[((root+k)%12+12)%12]).join(' · ');
+  const A=anglesOf(offs),tri=A.length===3,same=tri&&A.slice().sort((a,b)=>a-b).join()==='15,45,120';
+  const TR=triads();
+  if(TR&&TR.length>1){$('cAng').innerHTML=TR.map(set=>{const t=triOf(set),ang=anglesOf(set.map(pcPos)),m=ang.slice().sort((a,b)=>a-b).join()==='15,45,120';
+      return '<span style="color:rgb('+(t?t.col:'255,255,255')+')">'+(t?PCN[t.r]+' '+t.nm:'?')+'</span> '+ang.map(a=>a+'°').join('·')+(m?' <span class="same">mosaic</span>':'')}).join(' + ')}
+  else $('cAng').innerHTML=(tri?'Triangle':'Shape')+' angles: '+A.map(a=>a+'°').join(' · ')+(same?' <span class="same">· the mosaic triangle'+(nm&&/^m/.test(nm.suf)?', mirrored':'')+'</span>':'');
+  document.querySelectorAll('#shapes button').forEach(b=>{const iv=TYPES[+b.dataset.t][2];b.setAttribute('aria-pressed',!!nm&&nm.root===posPc(root)&&iv.join()===nm.iv.join())});
+  store()}
+let anim=0;function turnTo(target){target=((Math.round(target)%12)+12)%12;root=target;label();cancelAnimationFrame(anim);
+  let d=((root-view)%12+12)%12;if(d>6)d-=12;const from=view,to=from+d,t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:260;
+  const step=n=>{const k=dur?Math.min(1,(n-t0)/dur):1,e=1-(1-k)**3;view=from+(to-from)*e;if(k>=1){view=((Math.round(to)%12)+12)%12;root=target}draw();if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+
+$('shapes').innerHTML=TYPES.slice(0,CHIPS).map((t,i)=>'<button data-t="'+i+'" aria-pressed="false">'+t[0]+'</button>').join('');
+$('shapes').onclick=e=>{const b=e.target.closest('button');if(!b)return;offs=TYPES[+b.dataset.t][2].map(pcPos);label();draw();preview()};
+$('mirB').onclick=()=>{offs=offs.map(k=>(((1-k)%12)+12)%12);label();draw();preview()};
+$('ivB').onclick=()=>{turnTo((root+11)%12);preview()};
+$('vB').onclick=()=>{turnTo((root+1)%12);preview()};
+
+// drag the disk; a short tap on a note brings it to the top
+function angAt(e){const r=svg.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI}
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);drag={a:angAt(e),v:view,moved:false,k:e.target.dataset.k};cancelAnimationFrame(anim)});
+svg.addEventListener('pointermove',e=>{if(!drag)return;let d=angAt(e)-drag.a;if(d>180)d-=360;if(d<-180)d+=360;if(Math.abs(d)>4)drag.moved=true;if(!drag.moved)return;
+  view=drag.v-d/30;const r=((Math.round(view)%12)+12)%12;if(r!==root){root=r;label();if(!playing)preview(.6)}draw()});
+svg.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
+  if(!d.moved&&d.k!=null){turnTo(+d.k);preview();return}
+  root=((Math.round(view)%12)+12)%12;turnTo(root)});
+svg.addEventListener('pointercancel',()=>{drag=null;turnTo(root)});
+
+/* sound */
+let ac=null,master,comp,revGain,dry,conv;
+function audio(){if(ac)return ac;ac=new (window.AudioContext||window.webkitAudioContext)();
+  comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(ac.destination);
+  master=ac.createGain();dry=ac.createGain();revGain=ac.createGain();master.connect(dry);dry.connect(comp);
+  conv=ac.createConvolver();const len=ac.sampleRate*2.2,ir=ac.createBuffer(2,len,ac.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+  conv.buffer=ir;master.connect(revGain);revGain.connect(conv);conv.connect(comp);setMix();return ac}
+function setMix(){if(!ac)return;master.gain.value=S.vol/100*.55;revGain.gain.value=S.rev/100*.9;dry.gain.value=1-S.rev/250}
+let voices=[];
+function note(m,when,dur,vel){const a=audio(),f=440*Math.pow(2,(m-69)/12),g=a.createGain(),out=[];g.connect(master);
+  const tone=S.ton/100,v=Math.max(.05,Math.min(1,vel))*.5,end=when+dur;
+  voices=voices.filter(x=>x.end>a.currentTime);if(voices.length>24){const o=voices.shift();try{o.g.gain.cancelScheduledValues(a.currentTime);o.g.gain.setTargetAtTime(0,a.currentTime,.01)}catch(e){}}
+  const osc=(type,fr,gain,to=g)=>{const o=a.createOscillator(),gg=a.createGain();o.type=type;o.frequency.value=fr;gg.gain.value=gain;o.connect(gg);gg.connect(to);o.start(when);out.push(o);return o};
+  let tail=.25;
+  if(S.tim==='pluck'){const lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=.7;lp.connect(g);lp.frequency.setValueAtTime(f*(3+tone*14),when);lp.frequency.exponentialRampToValueAtTime(Math.max(f*1.2,80),when+.35);
+    osc('sawtooth',f,.35,lp);osc('triangle',f*2,.18,lp);g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(v,when+.004);g.gain.setTargetAtTime(v*.35,when+.004,.09);tail=.12}
+  else if(S.tim==='bell'){const mod=a.createOscillator(),mg=a.createGain();mod.frequency.value=f*3.5;mg.gain.setValueAtTime(f*(1+tone*4),when);mg.gain.exponentialRampToValueAtTime(f*.05,when+1.2);mod.connect(mg);mod.start(when);out.push(mod);
+    const c=osc('sine',f,.55);mg.connect(c.frequency);osc('sine',f*2.01,.12);g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(v,when+.003);g.gain.setTargetAtTime(0,when+.003,.45+dur*.3);tail=1.6}
+  else if(S.tim==='synth'){const lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=6;lp.connect(g);lp.frequency.setValueAtTime(200+tone*5000,when);lp.frequency.setTargetAtTime(150+tone*900,when+.01,.08);
+    osc('sawtooth',f,.3,lp);osc('sawtooth',f*1.006,.3,lp);osc('square',f/2,.15,lp);g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(v*.8,when+.006);g.gain.setTargetAtTime(v*.55,when+.01,.1);tail=.08}
+  else{osc('sine',f,.5);osc('sine',f*2,.25*(.4+tone));osc('sine',f*3,.12*tone);osc('sine',f*4,.08*tone);g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(v*.8,when+.015);tail=.06}
+  g.gain.setTargetAtTime(0,end,tail/3);const stop=end+tail*4+.05;out.forEach(o=>o.stop(stop));voices.push({g,end:stop});
+  if(rec)take.push({t:when-rec.t0,m,v:vel,d:dur})}
+
+/* the arpeggiator */
+let playing=false,timer=0,nextT=0,stepN=0,lit=null,bar=0;
+function chordNotes(){const nm=nameOf(pcs()),bass=nm?nm.root:posPc(root),base=12*(S.reg+1)+bass;
+  const rel=[...new Set(pcs().map(p=>((p-bass)%12+12)%12))].sort((a,b)=>a-b),out=[];
+  for(let o=0;o<S.oct;o++)rel.forEach(r=>out.push(base+r+12*o));return out}
+function circleOrder(){const o=offs.map(k=>((k%12)+12)%12).sort((a,b)=>a-b),bass=12*(S.reg+1);
+  const out=[];for(let oc=0;oc<S.oct;oc++)o.forEach(k=>{const pc=posPc(root+k);out.push(bass+pc+12*oc)});return out}
+function pick(n){const N=S.pat==='circle'?circleOrder():chordNotes(),L=N.length;
+  if(S.pat==='chord')return N.slice(0,Math.max(3,L/S.oct|0));
+  if(S.pat==='down')return [N[L-1-n%L]];
+  if(S.pat==='updown'){const per=Math.max(1,2*L-2),i=n%per;return [N[i<L?i:per-i]]}
+  if(S.pat==='random')return [N[Math.floor(Math.random()*L)]];
+  return [N[n%L]]}
+function schedule(){const a=audio(),spb=60/S.bpm,stepD=spb*S.rate,perBar=Math.max(1,Math.round(4/S.rate)),straight=[1,.5,.25].includes(S.rate);
+  while(nextT<a.currentTime+.14){
+    if(stepN%perBar===0&&stepN>0&&progOn())advance(nextT);
+    const g=S.grv/100,swing=straight&&stepN%2===1?g*.33*stepD:0,hum=(Math.random()*2-1)*g*.014,t=Math.max(a.currentTime,nextT+swing+hum);
+    const bx=stepN*S.rate,beat=Math.abs(bx-Math.round(bx))<1e-3,vel=(beat?.95:.72)*(1-g*.18*Math.random());
+    const ns=pick(stepN),dur=Math.max(.04,stepD*S.gate/100);
+    ns.forEach(m=>note(m,t,dur,vel));
+    const pc=((ns[0]%12)+12)%12,ms=(t-a.currentTime)*1000;setTimeout(()=>{if(!playing)return;lit=pcPos(pc);draw()},ms);setTimeout(()=>{if(lit===pcPos(pc)){lit=null;draw()}},ms+dur*1000);
+    nextT+=stepD;stepN++}}
+function play(on){playing=on;$('playB').setAttribute('aria-pressed',on);$('playB').textContent=on?'■ Stop':'▶ Play';
+  if(on){const a=audio();a.resume();nextT=a.currentTime+.05;stepN=0;bar=-1;if(progOn())advance(nextT);timer=setInterval(schedule,25);schedule()}
+  else{clearInterval(timer);lit=null;draw();if(rec)stopRec()}}
+$('playB').onclick=()=>play(!playing);
+function preview(sp=1){if(playing)return;const a=audio();a.resume();const N=chordNotes().slice(0,Math.max(3,chordNotes().length/S.oct|0)),t=a.currentTime+.02;
+  N.forEach((m,i)=>note(m,t+i*.045*sp,.55,.7))}
+
+/* progression */
+const progOn=()=>S.prog&&S.slots.some(Boolean);
+function slotName(c){if(!c)return '–';const nm=nameOf(pcs(c.root,c.offs),posPc(c.root));return nm?PCN[nm.root]+nm.suf:NAMES[c.root]}
+let curSlot=-1;
+function slotsUI(){$('slots').innerHTML=S.slots.map((c,i)=>{const on=progOn()?i===bar:i===curSlot;
+    return '<button data-i="'+i+'" class="'+(c?'':'empty')+(on?' now':'')+'" aria-label="Chord button '+(i+1)+': '+(c?slotName(c):'empty')+'. Hold to save the current chord.">'+(c?slotName(c):'Hold to save')+'<small>'+(i+1)+'</small><i></i></button>'}).join('');
+  $('progB').setAttribute('aria-pressed',!!S.prog);store()}
+function advance(when){const n=S.slots.length;for(let k=1;k<=n;k++){const i=(bar+k)%n;if(S.slots[i]){bar=i;break}}
+  const c=S.slots[bar],ms=Math.max(0,(when-ac.currentTime)*1000);offs=c.offs.slice();root=c.root;
+  setTimeout(()=>{turnTo(c.root);slotsUI()},ms)}
+function saveSlot(i){S.slots[i]={root,offs:offs.slice()};curSlot=i;slotsUI();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}toast('Saved '+slotName(S.slots[i])+' in button '+(i+1))}
+function recall(i){const c=S.slots[i];if(!c){toast('Hold the button to save the current chord');return}
+  offs=c.offs.slice();curSlot=i;if(progOn())bar=i;turnTo(c.root);draw();slotsUI();preview()}
+let hold=null;
+$('slots').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;b.classList.add('hold');
+  hold={i,b,done:false,t:setTimeout(()=>{hold.done=true;b.classList.remove('hold');saveSlot(i)},550)}});
+const endHold=e=>{if(!hold)return;clearTimeout(hold.t);hold.b.classList.remove('hold');const h=hold;hold=null;if(!h.done&&e.type==='pointerup')recall(h.i)};
+['pointerup','pointercancel','pointerleave'].forEach(t=>$('slots').addEventListener(t,endHold));
+$('slots').addEventListener('contextmenu',e=>e.preventDefault());
+$('slots').addEventListener('keydown',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(e.shiftKey)saveSlot(i);else recall(i)}else if(e.key==='s'||e.key==='S'){e.preventDefault();saveSlot(i)}});
+$('progB').onclick=()=>{S.prog=!S.prog;if(S.prog&&!S.slots.some(Boolean))toast('Hold a chord button to save a chord first');bar=-1;slotsUI()};
+// common progressions: [semitones above the key note, chord type suffix]
+const PROGS=[
+  ['I – IV – V – I','Classic cadence',[[0,''],[5,''],[7,''],[0,'']]],
+  ['I – V – vi – IV','Pop',[[0,''],[7,''],[9,'m'],[5,'']]],
+  ['vi – IV – I – V','Pop, starting minor',[[9,'m'],[5,''],[0,''],[7,'']]],
+  ['I – vi – IV – V','1950s',[[0,''],[9,'m'],[5,''],[7,'']]],
+  ['I – IV – vi – V','Ballad',[[0,''],[5,''],[9,'m'],[7,'']]],
+  ['I – ♭VII – IV – I','Rock (mixolydian)',[[0,''],[10,''],[5,''],[0,'']]],
+  ['ii7 – V7 – Imaj7 – Imaj7','Jazz cadence',[[2,'m7'],[7,'7'],[0,'maj7'],[0,'maj7']]],
+  ['Imaj7 – vi7 – ii7 – V7','Jazz turnaround',[[0,'maj7'],[9,'m7'],[2,'m7'],[7,'7']]],
+  ['vi7 – ii7 – V7 – Imaj7','Round the circle of fifths',[[9,'m7'],[2,'m7'],[7,'7'],[0,'maj7']]],
+  ['i – iv – v – i','Minor',[[0,'m'],[5,'m'],[7,'m'],[0,'m']]],
+  ['i – iv – V7 – i','Minor with dominant',[[0,'m'],[5,'m'],[7,'7'],[0,'m']]],
+  ['i – ♭VI – ♭III – ♭VII','Minor, wide',[[0,'m'],[8,''],[3,''],[10,'']]],
+  ['i – ♭VII – ♭VI – V','Andalusian',[[0,'m'],[10,''],[8,''],[7,'']]],
+  ['I – iii – IV – iv','Major to minor colour',[[0,''],[4,'m'],[5,''],[5,'m']]]];
+function progChord(key,[st,suf]){const t=TYPES.find(t=>t[1]===suf),r=(key+st)%12;return{root:pcPos(r),offs:t[2].map(pcPos)}}
+function progOpen(){const key=posPc(root);$('progK').textContent='In the key of '+PCN[key]+'. Turn the disk first to choose another key.';
+  $('plist').innerHTML=PROGS.map((p,i)=>'<button data-i="'+i+'"><b>'+p[0]+'</b><span>'+p[2].map(c=>slotName(progChord(key,c))).join(' ')+'<br>'+p[1]+'</span></button>').join('');
+  $('progD').showModal()}
+$('ivvB').onclick=progOpen;
+$('progX').onclick=$('progX2').onclick=()=>$('progD').close();
+$('progD').addEventListener('click',e=>{if(e.target===$('progD'))$('progD').close()});
+$('plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PROGS[+b.dataset.i],key=posPc(root);
+  S.slots=p[2].map(c=>progChord(key,c));S.prog=true;bar=-1;curSlot=-1;$('progD').close();slotsUI();recall(0);toast(p[0]+' in '+PCN[key]+'. Press Play.')};
+$('clrB').onclick=()=>{S.slots=[null,null,null,null];S.prog=false;curSlot=-1;slotsUI()};
+/* presets of the four buttons */
+let PRE={};try{PRE=JSON.parse(localStorage.getItem('tm-arp-presets')||'{}')||{}}catch(e){}
+function preUI(sel){const names=Object.keys(PRE).sort((a,b)=>a.localeCompare(b));
+  $('preSel').innerHTML=names.length?names.map(n=>'<option>'+n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join(''):'<option value="">No presets yet</option>';
+  if(sel&&names.includes(sel))$('preSel').value=sel;$('preLoad').disabled=$('preDel').disabled=!names.length}
+function storePre(){try{localStorage.setItem('tm-arp-presets',JSON.stringify(PRE))}catch(e){}}
+$('preSave').onclick=()=>{if(!S.slots.some(Boolean)){toast('Save some chords in the buttons first');return}
+  const n=($('preName').value.trim()||S.slots.map(c=>c?slotName(c):'–').join(' ')).slice(0,40);$('preName').value='';
+  PRE[n]={slots:S.slots.map(c=>c&&{root:c.root,offs:c.offs.slice()}),bpm:S.bpm,pat:S.pat,rate:S.rate};storePre();preUI(n);toast('Preset saved: '+n)};
+$('preLoad').onclick=()=>{const p=PRE[$('preSel').value];if(!p)return;S.slots=p.slots.map(c=>c&&{root:c.root,offs:c.offs.slice()});
+  if(p.bpm){S.bpm=p.bpm;$('bpm').value=p.bpm}if(p.pat){S.pat=p.pat;$('pat').value=p.pat}if(p.rate){S.rate=p.rate;$('rate').value=String(p.rate)}
+  curSlot=-1;bar=-1;slotsUI();const f=S.slots.findIndex(Boolean);if(f>=0)recall(f);toast('Loaded '+$('preSel').value)};
+$('preDel').onclick=()=>{const n=$('preSel').value,b=$('preDel');if(!PRE[n])return;if(b.dataset.arm!==n){b.dataset.arm=n;b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete'},3000);return}
+  b.dataset.arm='';b.textContent='Delete';delete PRE[n];storePre();preUI();toast('Deleted '+n)};
+
+/* controls */
+const bind=(id,key,fmt,num=true)=>{const el=$(id);el.value=S[key];const out=/K$/.test(id)?$(id.replace(/K$/,'V')):null;const f=()=>{S[key]=num?+el.value:el.value;if(out)out.textContent=fmt?fmt(S[key]):S[key];setMix();store()};el.addEventListener('input',f);f()};
+bind('pat','pat',null,false);bind('rate','rate');bind('oct','oct');bind('tim','tim',null,false);
+bind('regK','reg',v=>['','','C2','C3','C4','C5'][v]);bind('gateK','gate',v=>v+'%');bind('grvK','grv',v=>v?v+'%':'exact');bind('tonK','ton',v=>v+'%');bind('revK','rev',v=>v+'%');bind('volK','vol',v=>v+'%');
+$('rate').value=String(S.rate);if($('rate').selectedIndex<0){$('rate').value='0.5';S.rate=.5}
+$('bpm').value=S.bpm;$('bpm').addEventListener('change',()=>{S.bpm=Math.max(40,Math.min(240,+$('bpm').value||110));$('bpm').value=S.bpm;store()});
+$('infoB').onclick=()=>{const o=$('info').hidden;$('info').hidden=!o;$('infoB').setAttribute('aria-expanded',o)};
+
+/* record and export */
+let rec=null,take=[];
+function recUI(){$('recBtn').textContent=rec?'■ Stop recording':'● Record';$('recBtn').setAttribute('aria-pressed',!!rec);$('midBtn').disabled=!!rec||!take.length;
+  $('recInfo').textContent=rec?'Recording… '+take.length+' notes':take.length?take.length+' notes recorded':''}
+function stopRec(){rec=null;clearInterval(recUI.t);recUI()}
+$('recBtn').onclick=()=>{if(rec){stopRec();return}const a=audio();take=[];rec={t0:a.currentTime};if(!playing)play(true);rec.t0=nextT;recUI.t=setInterval(recUI,300);recUI()};
+function vlq(n){const b=[n&127];while(n>>=7)b.unshift((n&127)|128);return b}
+function makeMidi(){const tpq=480,tps=tpq*S.bpm/60,ev=[];
+  take.forEach(h=>{const on=Math.max(0,Math.round(h.t*tps)),len=Math.max(10,Math.round(h.d*tps)),vel=Math.max(20,Math.min(127,Math.round(127*h.v)));ev.push({t:on,d:[0x90,h.m,vel]},{t:on+len,d:[0x80,h.m,0]})});
+  ev.sort((a,b)=>a.t-b.t||(a.d[0]===0x80?-1:1));
+  const prog={pluck:24,bell:14,synth:81,organ:16}[S.tim]||0;
+  const tr=[0,0xFF,0x51,3,...[16,8,0].map(s=>(Math.round(60e6/S.bpm)>>s)&255),0,0xFF,0x58,4,4,2,24,8,0,0xC0,prog];
+  const name=[...new TextEncoder().encode('Triangle arpeggio')];tr.push(0,0xFF,0x03,name.length,...name);
+  let last=0;ev.forEach(e=>{tr.push(...vlq(e.t-last),...e.d);last=e.t});tr.push(0,0xFF,0x2F,0);
+  const hd=[0x4D,0x54,0x68,0x64,0,0,0,6,0,0,0,1,tpq>>8,tpq&255],th=[0x4D,0x54,0x72,0x6B,(tr.length>>>24)&255,(tr.length>>16)&255,(tr.length>>8)&255,tr.length&255];
+  return new Uint8Array([...hd,...th,...tr])}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipOne(name,bytes){const nm=new TextEncoder().encode(name),c=crc32(bytes),n=bytes.length;
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(12,33,true);lh.setUint32(14,c,true);lh.setUint32(18,n,true);lh.setUint32(22,n,true);lh.setUint16(26,nm.length,true);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(14,33,true);ch.setUint32(16,c,true);ch.setUint32(20,n,true);ch.setUint32(24,n,true);ch.setUint16(28,nm.length,true);
+  const ed=new DataView(new ArrayBuffer(22));ed.setUint32(0,0x06054b50,true);ed.setUint16(8,1,true);ed.setUint16(10,1,true);ed.setUint32(12,46+nm.length,true);ed.setUint32(16,30+nm.length+n,true);
+  return new Blob([lh,nm,bytes,ch,nm,ed])}
+async function saveHere(filename,data){
+  let dl=null;try{if(window.claude&&typeof window.claude.use==='function')dl=await window.claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename,data});return{ok:true}}catch(err){const c=err&&err.code;
+    if(c==='declined')return{ok:false,msg:'Download cancelled'};if(c==='rate_limited')return{ok:false,msg:'Please wait and try again'};
+    if(c==='rejected_extension'||c==='extension_not_enabled')return{ok:false,code:'ext'};if(c==='host_unavailable')return{ok:false,msg:'This app cannot save files'};return{ok:false,msg:'Saving is not available here'}}}
+  try{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{ok:true}}
+  catch(e){return{ok:false,msg:'Saving is not available here'}}}
+const waits={};
+window.addEventListener('message',e=>{const d=e.data;if(e.source!==parent||!d||d.tm!=='saved'||!waits[d.id])return;waits[d.id](d);delete waits[d.id]});
+function offer(filename,data){if(parent!==self)return new Promise(res=>{const id=String(Math.random());waits[id]=res;parent.postMessage({tm:'save',id,filename,data},'*');setTimeout(()=>{if(waits[id]){delete waits[id];saveHere(filename,data).then(res)}},12000)});return saveHere(filename,data)}
+async function deliver(filename,bytes){let r=await offer(filename,new Blob([bytes]));
+  if(!r.ok&&r.code==='ext'){r=await offer(filename.replace(/\.[a-z]+$/,'')+'.zip',zipOne(filename,bytes));if(r.ok){toast('Saved as a zip (the file is inside)');return}}
+  toast(r.ok?'Saved '+filename:(r.msg||'Could not save the file'))}
+$('midBtn').onclick=()=>{if(take.length)deliver('triangle-arpeggio.mid',makeMidi())};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)play(false)});
+
+recUI();slotsUI();preUI();label();draw();
+</script>
+</body>
+</html>
