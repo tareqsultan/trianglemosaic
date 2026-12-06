@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triangle Mosaic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: one workshop, two benches
+   IDEA: a lapis band with two tabs, the flat tile bench and the stone yard
+   PICTURE: each tool fills the screen below the band
+   COLOUR and TYPE: lapis band, teal accent; Reem Kufi + Plex Sans
+   LAYOUT: slim sticky band, full-height tool frame */
+:root{color-scheme:light dark;--band:#16307a;--acc:#12b3a8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;background:#0f1f55;font:16px/1.4 "IBM Plex Sans",system-ui,sans-serif;color:#fff;overflow:hidden}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(3vw,12px);background:var(--band);border-bottom:1px solid rgba(255,255,255,.15)}
+.brand{font:700 20px/1 "Reem Kufi",sans-serif;white-space:nowrap}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:12px}
+.tabs button{min-height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:#dfe6ff;font:500 15px/1 "IBM Plex Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--acc);color:#04211f}
+.tabs button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{flex:1;position:relative}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0f1f55}
+iframe[hidden]{display:none}
+@media(max-width:620px){header{gap:8px}.brand{font-size:17px}.tabs{width:100%;overflow-x:auto}.tabs button{flex:1 0 auto;padding:0 10px;font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Triangle Mosaic</div>
+  <div class="tabs" role="tablist" aria-label="Workshop">
+    <button role="tab" id="t2" aria-controls="f2" aria-selected="true" data-h="mosaic-2d">2D mosaic</button>
+    <button role="tab" id="t3" aria-controls="f3" aria-selected="false" data-h="stones-3d">3D stones</button>
+    <button role="tab" id="t4" aria-controls="f4" aria-selected="false" data-h="ball-music">Ball music</button>
+    <button role="tab" id="t5" aria-controls="f5" aria-selected="false" data-h="circle-lab">Circle lab</button>
+    <button role="tab" id="t6" aria-controls="f6" aria-selected="false" data-h="arpeggiator">Arpeggiator</button>
+  </div>
+</header>
+<main>
+  <iframe id="f2" title="2D mosaic" role="tabpanel" aria-labelledby="t2"></iframe>
+  <iframe id="f3" title="3D stones" role="tabpanel" aria-labelledby="t3" hidden></iframe>
+  <iframe id="f4" title="Ball music" role="tabpanel" aria-labelledby="t4" hidden allow="autoplay"></iframe>
+  <iframe id="f5" title="Circle lab" role="tabpanel" aria-labelledby="t5" hidden></iframe>
+  <iframe id="f6" title="Arpeggiator" role="tabpanel" aria-labelledby="t6" hidden allow="autoplay"></iframe>
+</main>
+<script>
+{
+const VER='20261206-1745';
+const T={'mosaic-2d':['t2','f2','mosaic-2d.html'],'stones-3d':['t3','f3','stones-3d.html'],'ball-music':['t4','f4','ball-music.html'],'circle-lab':['t5','f5','circle-lab.html'],'arpeggiator':['t6','f6','arp.html']};
+function show(h){
+  if(!T[h])h='mosaic-2d';
+  for(const k in T){const [t,f,src]=T[k],on=k===h,fr=document.getElementById(f);
+    document.getElementById(t).setAttribute('aria-selected',on);fr.hidden=!on;
+    if(on&&!fr.getAttribute('src'))fr.setAttribute('src',src+'?v='+VER);}
+  try{localStorage.setItem('tm-tab',h)}catch(e){}
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.h;show(b.dataset.h)}));
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  const bs=[...document.querySelectorAll('.tabs button')],i=bs.findIndex(b=>b.getAttribute('aria-selected')==='true'),n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();n.click()});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+let start=location.hash.slice(1);if(!T[start]){try{start=localStorage.getItem('tm-tab')||''}catch(e){}}
+show(start);
+
+async function saveHere(filename,data){
+  let dl=null;try{if(window.claude&&typeof window.claude.use==='function')dl=await window.claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename,data});return{ok:true}}catch(err){const c=err&&err.code;
+    if(c==='declined')return{ok:false,msg:'Download cancelled.'};
+    if(c==='rate_limited')return{ok:false,msg:'Please wait a moment and try again.'};
+    if(c==='rejected_extension'||c==='extension_not_enabled')return{ok:false,code:'ext'};
+    if(c==='host_unavailable')return{ok:false,msg:'This app cannot save files. Open the page in a browser or on a computer.'};
+    return{ok:false,msg:'Saving is not available here.'}}}
+  try{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{ok:true}}
+  catch(e){return{ok:false,msg:'Saving is not available here.'}}
+}
+window.addEventListener('message',e=>{const d=e.data;if(!d||d.tm!=='reload2d'||e.source!==document.getElementById('f5').contentWindow)return;const f=document.getElementById('f2');if(f.getAttribute('src'))f.setAttribute('src','mosaic-2d.html?v='+VER+'&r='+Date.now())});
+window.addEventListener('message',async e=>{const d=e.data;
+  if(!d||d.tm!=='save'||typeof d.filename!=='string')return;
+  const ok=[document.getElementById('f2'),document.getElementById('f3'),document.getElementById('f4'),document.getElementById('f5'),document.getElementById('f6')].some(f=>f.contentWindow===e.source);if(!ok)return;
+  const r=await saveHere(d.filename,d.data);e.source.postMessage(Object.assign({tm:'saved',id:d.id},r),'*')});
+}
+</script>
+</body>
+</html>
