@@ -46,21 +46,24 @@ h1{font:700 clamp(24px,5vw,32px)/1.1 "Reem Kufi",sans-serif;margin:4px 0 6px}
 <script>
 if(parent!==self)document.body.classList.add('embed');
 const $=id=>document.getElementById(id);
-const IMG=/\.(jpe?g|png|webp|gif|avif)$/i;
-const cap=n=>{const t=n.replace(IMG,'').replace(/^\d+[-_ ]*/,'').replace(/[-_]+/g,' ').trim();return t?t[0].toUpperCase()+t.slice(1):n};
+const IMG=/\.(jpe?g|png|webp|gif|avif)$/i;let dir='gallery';
+const cap=n=>{if(/^(file|img|image|photo|pxl|dsc|screenshot)?[-_]?[0-9a-f_-]{8,}$/i.test(n.replace(IMG,'')))return '';const t=n.replace(IMG,'').replace(/^\d+[-_ ]*/,'').replace(/[-_]+/g,' ').trim();return t?t[0].toUpperCase()+t.slice(1):n};
 // the pictures are the files in the site's gallery folder; on GitHub Pages the folder is read through GitHub's public API
 function repo(){const h=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!h)return null;
   const seg=location.pathname.split('/').filter(Boolean)[0];return {owner:h[1],name:seg&&!/\.html?$/.test(seg)?seg:h[1]+'.github.io'}}
 async function listFiles(){
   const r=repo();
   if(r){const key='tm-gal-'+r.owner+'/'+r.name;
-    try{const c=JSON.parse(sessionStorage.getItem(key)||'null');if(c&&Date.now()-c.t<10*60e3)return c.f}catch(e){}
-    try{const res=await fetch('https://api.github.com/repos/'+r.owner+'/'+r.name+'/contents/gallery',{headers:{Accept:'application/vnd.github+json'}});
-      if(res.ok){const f=(await res.json()).filter(x=>x.type==='file'&&IMG.test(x.name)).map(x=>x.name);try{sessionStorage.setItem(key,JSON.stringify({t:Date.now(),f}))}catch(e){}return f}}catch(e){}}
+    try{const c=JSON.parse(sessionStorage.getItem(key)||'null');if(c&&c.d&&Date.now()-c.t<10*60e3){dir=c.d;return c.f}}catch(e){}
+    try{let none=0;
+      for(const d of ['gallery','Gallery','GALLERY']){const res=await fetch('https://api.github.com/repos/'+r.owner+'/'+r.name+'/contents/'+d,{headers:{Accept:'application/vnd.github+json'}});
+        if(res.status===404){none++;continue}
+        if(res.ok){dir=d;const f=(await res.json()).filter(x=>x.type==='file'&&IMG.test(x.name)).map(x=>x.name);if(f.length)try{sessionStorage.setItem(key,JSON.stringify({t:Date.now(),f,d}))}catch(e){}return f}break}
+      if(none===3)return []}catch(e){}}
   try{const res=await fetch('gallery/list.json',{cache:'no-store'});if(res.ok)return (await res.json()).filter(n=>IMG.test(n))}catch(e){}
   return null}
 let files=[],cur=0;
-function show(i){cur=(i+files.length)%files.length;const n=files[cur];$('bImg').src='gallery/'+encodeURIComponent(n);$('bImg').alt=cap(n);$('bCap').textContent=cap(n);$('bNum').textContent=(cur+1)+' / '+files.length}
+function show(i){cur=(i+files.length)%files.length;const n=files[cur];$('bImg').src=dir+'/'+encodeURIComponent(n);$('bImg').alt=cap(n)||'Picture '+(cur+1);$('bCap').textContent=cap(n);$('bNum').textContent=(cur+1)+' / '+files.length}
 function open(i){$('box').hidden=false;show(i);$('bClose').focus()}
 function close(){$('box').hidden=true;const b=$('grid').querySelectorAll('button')[cur];if(b)b.focus()}
 $('bClose').onclick=close;$('bPrev').onclick=()=>show(cur-1);$('bNext').onclick=()=>show(cur+1);
@@ -69,9 +72,9 @@ document.addEventListener('keydown',e=>{if($('box').hidden)return;if(e.key==='Es
 let sx=null;$('box').addEventListener('pointerdown',e=>{sx=e.clientX});$('box').addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>50)show(cur+(d<0?1:-1))});
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.i)};
 (async()=>{const f=await listFiles();
-  if(!f||!f.length){$('msg').hidden=false;$('msg').textContent=f?'No pictures yet. Upload pictures into the gallery folder of the site.':'The gallery opens on the published website.';return}
+  if(!f||!f.length){$('msg').hidden=false;$('msg').textContent=f?'No pictures yet. Upload pictures into the gallery folder of the site, then reload this page.':'The pictures could not be loaded right now. Please reload the page in a few minutes.';return}
   files=f.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
-  $('grid').innerHTML=files.map((n,i)=>'<button data-i="'+i+'" aria-label="Open: '+cap(n).replace(/"/g,'&quot;')+'"><img loading="lazy" src="gallery/'+encodeURIComponent(n)+'" alt=""><span>'+cap(n).replace(/</g,'&lt;')+'</span></button>').join('')})();
+  $('grid').innerHTML=files.map((n,i)=>'<button data-i="'+i+'" aria-label="Open: '+(cap(n)||'picture '+(i+1)).replace(/"/g,'&quot;')+'"><img loading="lazy" src="'+dir+'/'+encodeURIComponent(n)+'" alt="">'+(cap(n)?'<span>'+cap(n).replace(/</g,'&lt;')+'</span>':'')+'</button>').join('')})();
 </script>
 </body>
 </html>
