@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order the stones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1f55;--panel:#132462;--ink:#eef2ff;--muted:#a8b3d6;--acc:#12b3a8;--gold:#e9b949}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "Source Serif 4",Georgia,serif}
+main{max-width:760px;margin:0 auto;padding:28px max(5vw,16px) 48px}
+h1{font:700 clamp(32px,7vw,46px)/1.15 "Reem Kufi",sans-serif;margin:0}
+.sub{color:var(--muted);margin:6px 0 22px}
+h2{font:700 24px/1.3 "Reem Kufi",sans-serif;margin:34px 0 10px;color:#fff}
+b{color:#fff}
+a{color:#7ff0e6}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:14px 16px 14px 62px;margin:10px 0;background:var(--panel);border-radius:12px}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#04211f;font:700 18px/34px "Reem Kufi",sans-serif;text-align:center}
+ol.steps h3{font:600 19px/1.3 "Reem Kufi",sans-serif;margin:0 0 4px;color:#fff}
+ol.steps p{margin:4px 0}
+.dl{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.dl a{display:inline-block;padding:10px 16px;border-radius:10px;background:var(--acc);color:#04211f;font-weight:600;text-decoration:none}
+.dl a.alt{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.35)}
+a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tw{overflow-x:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.55}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.15)}
+th{color:var(--acc);font-weight:600;border-bottom:2px solid rgba(18,179,168,.5)}
+td:first-child{font-weight:600;white-space:nowrap}
+.note{background:var(--panel);border-left:4px solid var(--gold);border-radius:10px;padding:12px 16px;margin:14px 0}
+ul{padding-left:1.2em}li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Order the stones</h1>
+<p class="sub">How to download the stone files and have a set printed at JLC3DP, the 3D printing service of JLCPCB.</p>
+
+<h2>The files</h2>
+<p>There are two files: the right stone and its mirror, the left stone. Every form needs both.</p>
+<ul class="dl">
+<li><a href="stone-right-60mm.stl" download>Download the right stone (STL)</a></li>
+<li><a href="stone-left-60mm.stl" download>Download the left stone (STL)</a></li>
+</ul>
+<ul class="dl">
+<li><a class="alt" href="https://github.com/tareqsultan/trianglemosaic/blob/main/stone-right-60mm.stl">See the right stone in 3D</a></li>
+<li><a class="alt" href="https://github.com/tareqsultan/trianglemosaic/blob/main/stone-left-60mm.stl">See the left stone in 3D</a></li>
+</ul>
+<div class="tw"><table><thead><tr><th scope="col">Detail</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Long edge (the 120° chord)</td><td>60 mm before rounding</td></tr>
+<tr><td>Size after rounding</td><td>about 47.9 × 15.1 × 11.7 mm</td></tr>
+<tr><td>Volume</td><td>2.04 cm³ per stone</td></tr>
+<tr><td>Rounding</td><td>edges and corners rounded by 1 mm; the faces stay flat, so stones still sit face to face</td></tr>
+</tbody></table></div>
+
+<h2>Ordering, step by step</h2>
+<ol class="steps">
+<li><h3>Open JLC3DP</h3><p>Go to <a href="https://jlc3dp.com">jlc3dp.com</a> and sign in, or create an account. The same account works on JLCPCB.</p></li>
+<li><h3>Start a 3D printing quote</h3><p>Choose the instant quote for 3D printing, then upload <b>both</b> STL files.</p></li>
+<li><h3>Check the size</h3><p>Each file should show about <b>4.79 × 1.51 × 1.17 cm</b> and <b>2.04 cm³</b>. If the numbers are far off, the unit is wrong: set it to <b>mm</b>.</p></li>
+<li><h3>Choose the material</h3><p>3D Technology: <b>SLA (Resin)</b>. Material: <b>9600 Resin</b>. This is the material of the first set: smooth matte white, firm in the hand. White is best if you want to paint the faces yourself.</p></li>
+<li><h3>Set the quantity</h3><p>Give both files the <b>same quantity</b>, for example 16 and 16. Shipping usually costs more than the stones, so a larger order at once is better value than two small ones.</p></li>
+<li><h3>Order</h3><p>Save to cart, then <b>Submit Order</b> and pay. Before paying, check the cart once more: both files, the same quantity, the right material.</p></li>
+<li><h3>Wait</h3><p>The first set had a build time of 72 hours, then shipping. The order page shows each step.</p></li>
+</ol>
+<p class="note"><b>An example, not a price list:</b> in December 2026, 32 stones of one hand in 9600 resin cost about $10, before shipping. Prices change; the quote page shows the current price.</p>
+
+<h2>When the stones arrive</h2>
+<ul>
+<li><b>Face to face:</b> put a right stone against a left stone, matching faces. They should meet with no gap.</li>
+<li><b>A small ring:</b> build the eight-stone star around the 45° corner. It should close.</li>
+<li><b>Keep them out of strong sun:</b> resin can turn yellow and brittle under strong sunlight and UV light.</li>
+</ul>
+
+<h2>Other materials</h2>
+<ul>
+<li><b>Stainless steel (316L):</b> heavier, about 16 g per stone, and it rings when stones touch.</li>
+<li><b>Aluminium:</b> about 5.5 g per stone, close to the old cast aluminium stones.</li>
+<li><b>Before a large metal order:</b> order two or four stones first to hear the sound and check the fit. Metal costs much more than resin, and the service may review the thin 15° tip.</li>
+</ul>
+</main>
+</body>
+</html>
