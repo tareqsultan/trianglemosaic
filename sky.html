@@ -36,7 +36,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .ev .d{font-size:12px;color:var(--muted)}
 .ev .t{font-size:15px;font-weight:500;margin-top:2px}
 .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;margin-right:6px;color:#04211f;vertical-align:middle}
-.tag.c{background:var(--coral)}.tag.d{background:var(--acc)}.tag.n{background:var(--violet)}
+.tag.c{background:var(--coral)}.tag.e{background:#f2a98f}.tag.d{background:var(--acc)}.tag.f{background:#7fdcd4}.tag.p{background:var(--gold)}.tag.n{background:var(--violet)}
 .view{background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:8px;min-height:300px}
 .view svg{width:100%;height:auto;display:block}
 .info{font-size:15px;line-height:1.6;padding:8px 6px 2px}
@@ -49,7 +49,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 @media (min-width:700px){.months{grid-template-columns:repeat(12,1fr)}}
 .months button{min-height:52px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;font-size:14px;overflow:hidden}
 .months button small{font-size:11px;color:var(--muted)}
-.months button.c{border-color:#e0785a}.months button.d{border-color:#12b3a8}
+.months button.c{border-color:#e0785a}.months button.e{border-color:#f2a98f}.months button.d{border-color:#12b3a8}.months button.f{border-color:#7fdcd4}.months button.p{border-color:#e9b949}
 .months button.on{background:var(--gold);border-color:var(--gold);color:#1b1400}.months button.on small{color:#1b1400}
 #recA{color:var(--acc)}
 .wrap{position:relative}
@@ -77,8 +77,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
     <label>Days<input type="number" id="days" min="1" max="3650" value="365" style="width:90px"></label>
     <label>Tolerance (°)<input type="number" id="tol" min="0.2" max="3" step="0.1" value="1" style="width:80px"></label>
     <div class="types" role="group" aria-label="What to look for">
-      <label><input type="checkbox" id="tC" checked>Three-note chord</label>
-      <label><input type="checkbox" id="tD">Four-note chord</label>
+      <label><input type="checkbox" id="tC" checked>Three-note</label>
+      <label><input type="checkbox" id="tE" checked>More three-note</label>
+      <label><input type="checkbox" id="tD" checked>Four-note</label>
+      <label><input type="checkbox" id="tF" checked>More four-note</label>
+      <label><input type="checkbox" id="tP" checked>Five-note</label>
     </div>
     <button id="go" class="pri">Search</button>
     <button id="now">Sky now</button>
@@ -101,8 +104,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
     <div class="view" id="view"></div>
   </div>
   <p class="note">Positions come from JPL’s approximate orbital elements (good for 1800–2050), accurate to an hour or two. The time zone changes only the clock shown: the shapes happen at the same moment everywhere on Earth.
-  Three-note chord: the angles of the Sun–Earth–planet triangle match a chord’s triangle on the circle of fifths (major and minor 15°·45°·120°, mirrored; diminished 45°·45°·90°; augmented 60°·60°·60°; sus4 15°·15°·150°).
-  Four-note chord: the directions of four bodies seen from the Sun are read as notes, one half tone for every 30°, starting from C at 0° (the direction of the March equinox).</p>
+  Three-note: the angles of the Sun–Earth–planet triangle match a chord’s triangle on the circle of fifths. Any three notes on that circle make a triangle whose angles are multiples of 15°, so there are only twelve shapes: the classic triads (major and minor 15°·45°·120°, mirrored; diminished 45°·45°·90°; augmented 60°·60°·60°; sus4 15°·15°·150°), and the others under “More three-note”, such as the seventh without its fifth (30°·60°·90°).
+  Four- and five-note: the directions of four or five bodies seen from the Sun are read as notes, one half tone for every 30°, starting from C at 0° (the direction of the March equinox).</p>
 </div>
 
 <div id="infoP" hidden role="dialog" aria-modal="true" aria-labelledby="infoH"><div class="card">
@@ -184,9 +187,26 @@ function localMinima(start,end,f,tol,stepH){
   return out}
 
 // ---------- three-note chords ----------
-const CH={Major:[15,45,120],Minor:[15,120,45],Diminished:[45,45,90],Augmented:[60,60,60],Sus4:[15,15,150]};
-const CH_NOTES={Major:["C","G","E"],Minor:["C","G","Eb"],Diminished:["C","Eb","Gb"],Augmented:["C","E","Ab"],Sus4:["C","F","G"]};
+// every three notes on the circle of fifths draw a triangle whose angles are multiples of 15°: twelve shapes in all
 const FIFTHS=["C","G","D","A","E","B","Gb","Db","Ab","Eb","Bb","F"];
+const NOTES12=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+// [key, symbol, long name, notes, root, group]  group c = the classic triads, e = the other shapes
+const TRI_DEF=[
+ ['maj','C','major',['C','E','G'],'C','c'],['min','Cm','minor',['C','Eb','G'],'C','c'],['dim','Cdim','diminished',['C','Eb','Gb'],'C','c'],
+ ['aug','Caug','augmented',['C','E','Ab'],'C','c'],['sus','Csus4','suspended',['C','F','G'],'C','c'],
+ ['dom','C7(no5)','dominant seventh without fifth',['C','E','Bb'],'C','e'],['domM','C(♭5)','major third with flat fifth, mirror of the seventh shell',['C','E','Gb'],'C','e'],
+ ['mj7','Cmaj7(no5)','major seventh without fifth',['C','E','B'],'C','e'],['mj7M','Dbmaj7(no3)','major seventh without third',['Db','Ab','C'],'Db','e'],
+ ['m7','Cm7(no5)','minor seventh without fifth',['C','Eb','Bb'],'C','e'],['m7M','D7(no3)','seventh without third',['D','A','C'],'D','e'],
+ ['blu','C(♭3/3)','blues third',['C','Eb','E'],'C','e'],['bluM','C(♭9)','minor ninth colour',['C','Db','E'],'C','e'],
+ ['vie','C·Db·Gb','Viennese trichord',['C','Db','Gb'],'C','e'],['vieM','C·F·Gb','Viennese trichord, mirrored',['C','F','Gb'],'C','e'],
+ ['wt','C·D·E','whole-tone cluster',['C','D','E'],'C','e'],
+ ['cl1','C·D·Eb','cluster',['C','D','Eb'],'C','e'],['cl2','C·Db·Eb','cluster, mirrored',['C','Db','Eb'],'C','e'],
+ ['chr','C·Db·D','chromatic cluster',['C','Db','D'],'C','e']];
+// the triangle's angles, in order round the circle of fifths: 15° for every step of the arc opposite
+const TRI={};TRI_DEF.forEach(([k,sym,name,notes,root,grp])=>{const r=FIFTHS.indexOf(notes[0]);
+  const ord=notes.slice().sort((x,y)=>((FIFTHS.indexOf(x)-r+12)%12)-((FIFTHS.indexOf(y)-r+12)%12)),ix=ord.map(n=>(FIFTHS.indexOf(n)-r+12)%12);
+  TRI[k]={sym,name,notes:ord,root,grp,ang:[15*(ix[1]-ix[0]),15*(ix[2]-ix[1]),15*(12-ix[2])]}});
+let CH={};
 function chordMatch(n,ms){
   const aS=angleSun(n,ms),aE=elong(n,ms),aP=180-aS-aE,E=pos("Earth",ms),P=pos(n,ms);
   let order=[["Sun",aS],["Earth",aE],[n,aP]];
@@ -197,21 +217,25 @@ function chordMatch(n,ms){
     if(!best||dev<best[0])best=[dev,name,order]}
   return best}
 
-// ---------- four-note chords ----------
-const NOTES12=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
-const Q4={"dim7":[0,3,6,9],"7":[0,4,7,10],"maj7":[0,4,7,11],"m7":[0,3,7,10],"m7b5":[0,3,6,10],"add9":[0,2,4,7],"madd9":[0,2,3,7]};
-const Q4_N={"dim7":"diminished seventh","7":"dominant seventh","maj7":"major seventh","m7":"minor seventh","m7b5":"half-diminished","add9":"major add nine","madd9":"minor add nine"};
-function match4(ms,combo,lons){
-  const Ls=combo.map(n=>[n,lons?lons[n]:hlon(n,ms)]).sort((x,y)=>x[1]-y[1]);let best=null;
-  for(const [name,pcs] of Object.entries(Q4))for(let r=0;r<4;r++){
+// ---------- four- and five-note chords ----------
+const QD={
+ "dim7":[[0,3,6,9],"diminished seventh",'d'],"7":[[0,4,7,10],"dominant seventh",'d'],"maj7":[[0,4,7,11],"major seventh",'d'],"m7":[[0,3,7,10],"minor seventh",'d'],
+ "m7b5":[[0,3,6,10],"half-diminished",'d'],"add9":[[0,2,4,7],"major add nine",'d'],"madd9":[[0,2,3,7],"minor add nine",'d'],
+ "7b5":[[0,4,6,10],"seventh, flat five",'f'],"7#5":[[0,4,8,10],"seventh, sharp five",'f'],"7sus4":[[0,5,7,10],"seventh, suspended fourth",'f'],
+ "mMaj7":[[0,3,7,11],"minor, major seventh",'f'],"maj7#5":[[0,4,8,11],"major seventh, sharp five",'f'],
+ " pentatonic":[[0,2,4,7,9],"pentatonic scale",'p']};
+function matchN(ms,combo,lons,Q){const n=combo.length;
+  const Ls=combo.map(b=>[b,lons?lons[b]:hlon(b,ms)]).sort((x,y)=>x[1]-y[1]);let best=null;
+  for(const [name,pcs] of Q)for(let r=0;r<n;r++){
     let pc=pcs.slice(r).concat(pcs.slice(0,r).map(c=>c+12));pc=pc.map(c=>c-pc[0]);
     const res=Ls.map((l,i)=>l[1]-30*pc[i]);
     const th=Math.atan2(res.reduce((s,v)=>s+Math.sin(v*D2R),0),res.reduce((s,v)=>s+Math.cos(v*D2R),0))*R2D;
     const dev=Math.max(...res.map(v=>Math.abs((((v-th+180)%360)+360)%360-180)));
     if(!best||dev<best[0]){
       const notes=pc.map(p=>NOTES12[((Math.round(((((th+30*p)%360)+360)%360-15)/30))%12+12)%12]);
-      best=[dev,name,notes[(4-r)%4],Ls.map((l,i)=>[l[0],l[1],notes[i]])]}}
+      best=[dev,name,notes[(n-r)%n],Ls.map((l,i)=>[l[0],l[1],notes[i]])]}}
   return best}
+function combosK(arr,k){const out=[],rec=(st,cur)=>{if(cur.length===k){out.push(cur);return}for(let i=st;i<arr.length;i++)rec(i+1,[...cur,arr[i]])};rec(0,[]);return out}
 function combos4(arr){const out=[];for(let a=0;a<arr.length;a++)for(let b=a+1;b<arr.length;b++)for(let c=b+1;c<arr.length;c++)for(let d=c+1;d<arr.length;d++)out.push([arr[a],arr[b],arr[c],arr[d]]);return out}
 const noteOfLon=L=>NOTES12[Math.floor((((L%360)+360)%360)/30)];
 
@@ -239,12 +263,12 @@ function svgChord(ev){
     g+=`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${nm==="Sun"?14:9}" fill="${COL[nm]}"/>
 <text x="${f1(q[0]+dx/L*38)}" y="${f1(q[1]+dy/L*38)}" text-anchor="middle" font-size="16" font-weight="500" fill="#eef2ff">${nm}</text>
 <text x="${f1(q[0]+dx/L*38)}" y="${f1(q[1]+dy/L*38+19)}" text-anchor="middle" font-size="15" fill="#e0785a">${ang[nm].toFixed(1)}°</text>`}
-  const cn=CH_NOTES[cname];
+  const cn=TRI[cname].notes;
   g+=fifthsPanel(590,300,120,cn)+`<text x="590" y="472" text-anchor="middle" font-size="15" fill="#a8b3d6">${cn.join("–")} on the circle of fifths</text>`;
-  return svgDoc(760,520,`<text x="380" y="38" text-anchor="middle" font-size="23" font-weight="700" fill="#eef2ff" font-family="Reem Kufi, sans-serif">${n} draws the ${cname.toLowerCase()} chord</text>
+  return svgDoc(760,520,`<text x="380" y="38" text-anchor="middle" font-size="23" font-weight="700" fill="#eef2ff" font-family="Reem Kufi, sans-serif">${n} draws ${esc(TRI[cname].sym)}</text>
 <text x="380" y="68" text-anchor="middle" font-size="15" fill="#a8b3d6">${fmt(t)} · largest difference from the ideal angles ${dev.toFixed(2)}°</text>
-<text x="200" y="112" text-anchor="middle" font-size="14" fill="#a8b3d6">Sun, Earth and ${n}, true scale</text>${g}
-<text x="380" y="504" text-anchor="middle" font-size="12" fill="#a8b3d6">Same angles in both triangles: the chord on the circle of fifths and the shape in the sky</text>`,`${n} draws the ${cname} chord`)}
+<text x="200" y="112" text-anchor="middle" font-size="14" fill="#a8b3d6">Sun, Earth and ${n}, true scale</text><text x="590" y="112" text-anchor="middle" font-size="14" fill="#a8b3d6">${esc(TRI[cname].name)}</text>${g}
+<text x="380" y="504" text-anchor="middle" font-size="12" fill="#a8b3d6">Same angles in both triangles: the chord on the circle of fifths and the shape in the sky</text>`,`${n} draws ${TRI[cname].name} chord`)}
 function svgCircle(title,sub,pl,root,cname){
   const CX=245,CY=310,R=135;
   let g=`<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>`;
@@ -265,7 +289,7 @@ function svgCircle(title,sub,pl,root,cname){
   return svgDoc(830,560,`<text x="415" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#eef2ff" font-family="Reem Kufi, sans-serif">${esc(title)}</text>
 <text x="415" y="66" text-anchor="middle" font-size="15" fill="#a8b3d6">${esc(sub)}</text>${g}`,title)}
 function svgQuad(ev){const [dev,cname,root,pl]=ev.b;
-  return svgCircle(`Four-note chord: ${root}${cname} (${Q4_N[cname]})`,`${pl.map(x=>x[0]).join(", ")} · ${fmt(ev.t)} · largest difference ${dev.toFixed(2)}°`,pl,root,cname)}
+  return svgCircle(`${pl.length===5?'Five':'Four'}-note: ${root}${cname} (${QD[cname][1]})`,`${pl.map(x=>x[0]).join(", ")} · ${fmt(ev.t)} · largest difference ${dev.toFixed(2)}°`,pl,root,cname)}
 
 // ---------- sound ----------
 let ac=null,out=null;
@@ -280,23 +304,22 @@ function midis(notes,root){const r=NOTES12.indexOf(root||notes[0]);let prev=-1;
 function playNotes(notes,root){const a=audio();a.resume();const ms=midis(notes,root),A=+$('aref').value,t0=a.currentTime+.05;
   ms.forEach((m,i)=>pluck(A*Math.pow(2,(m-69)/12),t0+i*.28,.32));
   ms.forEach(m=>pluck(A*Math.pow(2,(m-69)/12),t0+ms.length*.28+.35,.26))}
-const notesOf=ev=>ev.type==='c'?{notes:CH_NOTES[ev.b[1]],root:'C'}:ev.type==='d'?{notes:ev.b[3].map(x=>x[2]),root:ev.b[2]}:ev.type==='n'?{notes:ev.pl.map(x=>x[2]),root:null}:null;
+const notesOf=ev=>'ce'.includes(ev.type)?{notes:TRI[ev.b[1]].notes,root:TRI[ev.b[1]].root}:'dfp'.includes(ev.type)?{notes:ev.b[3].map(x=>x[2]),root:ev.b[2]}:ev.type==='n'?{notes:ev.pl.map(x=>x[2]),root:null}:null;
 
 // ---------- UI ----------
 const $=id=>document.getElementById(id);
 function titleOf(ev){
-  if(ev.type==="c")return `${ev.n} draws the ${ev.b[1].toLowerCase()} chord`;
+  if("ce".includes(ev.type))return `${ev.n} draws ${TRI[ev.b[1]].sym}`;
   return `${ev.b[2]}${ev.b[1]}: ${ev.b[3].map(x=>x[0]).join(", ")}`}
 function infoOf(ev){
-  if(ev.type==="c")return "Triangle angles: "+ev.b[2].map(o=>`${o[0]} ${o[1].toFixed(1)}°`).join(", ");
+  if("ce".includes(ev.type))return TRI[ev.b[1]].name+". Triangle angles: "+ev.b[2].map(o=>`${o[0]} ${o[1].toFixed(1)}°`).join(", ");
   return ev.b[3].map(([n,L,nt])=>`${n} at ${L.toFixed(0)}° = ${nt}`).join(", ")}
-const TAG={c:"Three notes",d:"Four notes"};
+const TAG={c:"Three notes",e:"More three",d:"Four notes",f:"More four",p:"Five notes"};
 // ---------- the year as music ----------
 // twelve months, two bars each; every month snaps to the first chord found from its first day on
 let EVS=[],RANGE=null,PL=null,MONTHS=[];
 const hz=m=>+$('aref').value*Math.pow(2,(m-69)/12);
-const SYM={Major:'',Minor:'m',Diminished:'dim',Augmented:'aug',Sus4:'sus4'};
-const symOf=ev=>ev.type==='c'?'C'+SYM[ev.b[1]]:ev.b[2]+ev.b[1];
+const symOf=ev=>'ce'.includes(ev.type)?TRI[ev.b[1]].sym:ev.type==='p'?ev.b[2]+' penta':ev.b[2]+ev.b[1];
 function buildMonths(){MONTHS=[];if(!RANGE||!EVS.length)return;const d=new Date(RANGE.start);d.setDate(1);d.setHours(0,0,0,0);
   for(let i=0;i<12;i++){const t=d.getTime();const ev=EVS.find(e=>e.t>=t)||EVS[EVS.length-1];MONTHS.push({t,label:d.toLocaleString('en',{month:'short'}),ev});d.setMonth(d.getMonth()+1)}}
 function drawTL(on){$('tl').innerHTML=MONTHS.map((m,i)=>`<button class="${m.ev.type}${i===on?' on':''}" data-i="${i}" aria-label="${m.label}: ${symOf(m.ev)}"><small>${m.label}</small>${esc(symOf(m.ev))}</button>`).join('')}
@@ -333,7 +356,7 @@ function render(svg,head,sub,ev){cur=ev;const nb=notesOf(ev);
   if(nb)$('play').onclick=()=>playNotes(nb.notes,nb.root)}
 function show(ev,el){
   document.querySelectorAll(".ev.sel").forEach(x=>x.classList.remove("sel"));if(el)el.classList.add("sel");
-  const svg=ev.type==="c"?svgChord(ev):svgQuad(ev);
+  const svg="ce".includes(ev.type)?svgChord(ev):svgQuad(ev);
   render(svg,titleOf(ev),`${fmt(ev.t)} — ${infoOf(ev)}`,ev)}
 function skyNow(){
   document.querySelectorAll(".ev.sel").forEach(x=>x.classList.remove("sel"));
@@ -346,19 +369,22 @@ async function run(){
   const o=tzOff(),start=o===null?new Date(y,m-1,d).getTime():Date.UTC(y,m-1,d)-o*3600000,days=Math.max(1,Math.min(3650,+$("days").value||365)),end=start+days*86400000,tol=+$("tol").value||1;
   let evs=[];
   const say=s=>{$("status").textContent=s;return new Promise(r=>setTimeout(r,0))};
-  if($("tC").checked){await say("Finding three-note chords…");
-    for(const n of PLANETS){for(const [t,b] of localMinima(start,end,t=>chordMatch(n,t),tol,1))evs.push({type:"c",t,n,b});await say("Finding three-note chords… "+n)}}
-  if($("tD").checked){
-    const cs=combos4(BODIES),step=3*HOUR,grid=[];
-    await say("Finding four-note chords…");
-    for(let t=start-2*step;t<=end+2*step;t+=step){const lons={};for(const n of BODIES)lons[n]=hlon(n,t);grid.push([t,lons])}
+  CH={};Object.entries(TRI).forEach(([k,v])=>{if($(v.grp==='c'?'tC':'tE').checked)CH[k]=v.ang});
+  if(Object.keys(CH).length){await say("Finding three-note chords…");
+    for(const n of PLANETS){for(const [t,b] of localMinima(start,end,t=>chordMatch(n,t),tol,1))evs.push({type:TRI[b[1]].grp,t,n,b});await say("Finding three-note chords… "+n)}}
+  const step=3*HOUR,grid=[];
+  for(const k of [4,5]){
+    const Q=Object.entries(QD).filter(([nm,[pcs,,g]])=>pcs.length===k&&$({d:'tD',f:'tF',p:'tP'}[g]).checked).map(([nm,[pcs]])=>[nm,pcs]);
+    if(!Q.length)continue;
+    if(!grid.length)for(let t=start-2*step;t<=end+2*step;t+=step){const lons={};for(const n of BODIES)lons[n]=hlon(n,t);grid.push([t,lons])}
+    const cs=combosK(BODIES,k),what=k===4?'four-note chords':'five-note scales';
     for(let ci=0;ci<cs.length;ci++){
-      const c=cs[ci],dv=grid.map(([t,l])=>match4(t,c,l)[0]);
+      const c=cs[ci],dv=grid.map(([t,l])=>matchN(t,c,l,Q)[0]);
       for(let i=1;i<grid.length-1;i++){const t=grid[i][0];
         if(dv[i]<=dv[i-1]&&dv[i]<dv[i+1]&&dv[i]<tol+1.5&&t>=start&&t<end){let best=null;
-          for(let mm=-180;mm<=180;mm+=4){const tt=t+mm*60000,r=match4(tt,c);if(!best||r[0]<best[1][0])best=[tt,r]}
-          if(best[1][0]<=tol)evs.push({type:"d",t:best[0],b:best[1]})}}
-      if(ci%5===0)await say(`Finding four-note chords… ${Math.round(100*ci/cs.length)}%`)}}
+          for(let mm=-180;mm<=180;mm+=4){const tt=t+mm*60000,r=matchN(tt,c,null,Q);if(!best||r[0]<best[1][0])best=[tt,r]}
+          if(best[1][0]<=tol)evs.push({type:QD[best[1][1]][2],t:best[0],b:best[1]})}}
+      if(ci%5===0)await say(`Finding ${what}… ${Math.round(100*ci/cs.length)}%`)}}
   stopYear();evs.sort((a,b)=>a.t-b.t);EVS=evs;RANGE={start,end};buildMonths();drawTL(-1);$('player').hidden=!evs.length
   $("list").innerHTML=evs.length?"":`<div class="ev"><div class="t">Nothing in this period</div></div>`;
   evs.forEach(ev=>{const b=document.createElement("button");b.className="ev";
