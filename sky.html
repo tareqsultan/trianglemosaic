@@ -42,11 +42,33 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .info{font-size:15px;line-height:1.6;padding:8px 6px 2px}
 .info small{color:var(--muted)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px}
+.player{background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 12px;margin-bottom:12px}
+.player .row{padding:0}
+.player label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+@media (min-width:700px){.months{grid-template-columns:repeat(12,1fr)}}
+.months button{min-height:52px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;font-size:14px;overflow:hidden}
+.months button small{font-size:11px;color:var(--muted)}
+.months button.c{border-color:#e0785a}.months button.d{border-color:#12b3a8}
+.months button.on{background:var(--gold);border-color:var(--gold);color:#1b1400}.months button.on small{color:#1b1400}
+#recA{color:var(--acc)}
+.wrap{position:relative}
+#infoB{position:absolute;top:10px;right:max(4vw,14px);width:44px;height:44px;min-height:0;padding:0;border-radius:50%;font:700 20px/1 "Reem Kufi",serif;z-index:5}
+.embed #infoB{top:8px}
+.embed .lead{padding-right:52px}
+#infoP{position:fixed;inset:0;background:rgba(5,10,35,.75);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+#infoP .card{background:var(--panel);border:1px solid rgba(255,255,255,.2);border-radius:18px;max-width:680px;width:100%;padding:16px 18px 18px;position:relative}
+#infoP h2{font:700 24px/1.2 "Reem Kufi",sans-serif;margin:2px 50px 6px 0}
+#infoP h3{font:600 17px/1.3 "Reem Kufi",sans-serif;color:var(--gold);margin:16px 0 2px}
+#infoP h3 span{font:400 13px "IBM Plex Sans",sans-serif;color:var(--muted);margin-left:6px}
+#infoP p{margin:4px 0;font-size:15px;line-height:1.6}
+#infoX{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;min-height:0;border-radius:50%;font-size:20px}
 .note{font-size:13px;color:var(--muted);margin:14px 0 0;line-height:1.7}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <button id="infoB" aria-label="History: music and the sky" aria-haspopup="dialog">i</button>
   <h1>Sky geometry</h1>
   <p class="lead">The Sun, the Earth and a planet always form a triangle. Sometimes its angles match the triangle of a chord on the circle of fifths, the same triangle as the stone. Find those moments, see them, and hear them.</p>
 
@@ -64,6 +86,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
     <label>Tuning, A =<select id="aref"><option value="440">440 Hz</option><option value="432">432 Hz</option><option value="415">415 Hz</option></select></label>
   </div>
   <p class="status" id="status" aria-live="polite"></p>
+  <div class="player" id="player" hidden>
+    <div class="row">
+      <button class="pri" id="playY">▶ Play the year</button>
+      <label>Tempo<input type="number" id="bpm" min="40" max="240" value="120" style="width:76px"></label>
+      <label><input type="checkbox" id="rec">Record</label>
+      <a id="recA" hidden></a>
+    </div>
+    <div class="key" style="font-size:13px;color:var(--muted);margin-top:8px">Twelve months, two bars each, circle arpeggio in 1/16. Each month plays the first chord found from its first day on, even if that chord falls in a later month. Tap a month to see its chord.</div>
+    <div id="tl" class="months"></div>
+  </div>
   <div class="layout">
     <div class="list" id="list"></div>
     <div class="view" id="view"></div>
@@ -73,6 +105,38 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   Four-note chord: the directions of four bodies seen from the Sun are read as notes, one half tone for every 30°, starting from C at 0° (the direction of the March equinox).</p>
 </div>
 
+<div id="infoP" hidden role="dialog" aria-modal="true" aria-labelledby="infoH"><div class="card">
+  <button id="infoX" aria-label="Close">✕</button>
+  <h2 id="infoH">Music and the sky: a long line</h2>
+  <p>For more than two thousand years, people who studied sound and people who studied the heavens were often the same people, asking the same question: do the numbers that make a chord also order the sky?</p>
+
+  <h3>Pythagoras <span>Samos, 6th century BCE</span></h3>
+  <p>On a single string he found that the sweetest intervals come from the smallest numbers: the octave 2 : 1, the fifth 3 : 2, the fourth 4 : 3. His school went further and said the planets move in proportions like a scale. This became the idea of the “harmony of the spheres”.</p>
+
+  <h3>Plato <span>Athens, 4th century BCE</span></h3>
+  <p>In the <i>Republic</i> each heavenly circle carries a siren singing one note, and together they sound one harmony. In the <i>Timaeus</i> the soul of the world is built from the numbers 1, 2, 3, 4, 8, 9 and 27, the same numbers that measure musical intervals.</p>
+
+  <h3>Ptolemy <span>Alexandria, 2nd century CE</span></h3>
+  <p>The same man wrote the great book of astronomy, the <i>Almagest</i>, and a book of music, the <i>Harmonics</i>. Its last part sets the intervals of music beside the movements of the heavens.</p>
+
+  <h3>Boethius <span>Rome, around 500 CE</span></h3>
+  <p>He named three kinds of music: the music of the world (the heavens and the seasons), the music of the human being, and the music of instruments. Through him music stood beside arithmetic, geometry and astronomy as one of the four sciences of number taught for a thousand years.</p>
+
+  <h3>Al-Kindi and the Brethren of Purity <span>Baghdad and Basra, 9th–10th centuries</span></h3>
+  <p>Al-Kindi, a Pythagorean in music, linked the four strings of the oud with the four elements, the seasons and the order of the world. The Brethren of Purity (Ikhwan al-Safa) wrote that the motions of the spheres make harmonies, and that our music echoes them.</p>
+
+  <h3>Al-Farabi <span>Baghdad, died 950</span></h3>
+  <p>He disagreed. In his <i>Great Book of Music</i> he criticised the music of the spheres: sound comes from bodies striking through air, and the theory of music must rest on what the ear actually hears. A good reminder for this tab: the sky draws shapes, and we choose to hear them.</p>
+
+  <h3>Johannes Kepler <span>Linz, 1619</span></h3>
+  <p>In <i>Harmonices Mundi</i> (The Harmony of the World) he compared each planet’s fastest and slowest speed around the Sun, and found ratios close to musical intervals. In the same book he published his third law of planetary motion.</p>
+
+  <h3>Today</h3>
+  <p>Astronomers now speak of orbital resonance. Neptune goes around the Sun three times while Pluto goes twice (3 : 2, a fifth). Jupiter’s moons Io, Europa and Ganymede move as 4 : 2 : 1. In 2017 a team in Toronto showed that the seven planets of TRAPPIST-1 are held in a chain of such ratios, and turned it into music. Space is silent, since sound cannot travel through a vacuum; the music is in the ratios.</p>
+
+  <h3>This tab</h3>
+  <p>It follows the same line. The triangles of the Sun, the Earth and the planets are real geometry, computed from their orbits. Reading directions as notes (30° to a half tone) is a choice we make, as a game of correspondences. Nothing here claims that the sky acts on our lives.</p>
+</div></div>
 <script>
 "use strict";
 if(parent!==self)document.body.classList.add('embed');
@@ -135,8 +199,8 @@ function chordMatch(n,ms){
 
 // ---------- four-note chords ----------
 const NOTES12=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
-const Q4={"dim7":[0,3,6,9],"7":[0,4,7,10],"maj7":[0,4,7,11],"m7":[0,3,7,10],"m7b5":[0,3,6,10],"add9":[0,2,4,7],"m(add9)":[0,2,3,7]};
-const Q4_N={"dim7":"diminished seventh","7":"dominant seventh","maj7":"major seventh","m7":"minor seventh","m7b5":"half-diminished","add9":"major add nine","m(add9)":"minor add nine"};
+const Q4={"dim7":[0,3,6,9],"7":[0,4,7,10],"maj7":[0,4,7,11],"m7":[0,3,7,10],"m7b5":[0,3,6,10],"add9":[0,2,4,7],"madd9":[0,2,3,7]};
+const Q4_N={"dim7":"diminished seventh","7":"dominant seventh","maj7":"major seventh","m7":"minor seventh","m7b5":"half-diminished","add9":"major add nine","madd9":"minor add nine"};
 function match4(ms,combo,lons){
   const Ls=combo.map(n=>[n,lons?lons[n]:hlon(n,ms)]).sort((x,y)=>x[1]-y[1]);let best=null;
   for(const [name,pcs] of Object.entries(Q4))for(let r=0;r<4;r++){
@@ -206,10 +270,10 @@ function svgQuad(ev){const [dev,cname,root,pl]=ev.b;
 // ---------- sound ----------
 let ac=null,out=null;
 function audio(){if(ac)return ac;ac=new (window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();c.threshold.value=-12;c.connect(ac.destination);out=ac.createGain();out.gain.value=.55;out.connect(c);return ac}
-function pluck(f,t,v=.4){const a=audio(),g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=.8;
+function pluck(f,t,v=.4,dest){const a=audio(),g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=.8;
   lp.frequency.setValueAtTime(Math.min(16000,f*14),t);lp.frequency.exponentialRampToValueAtTime(Math.max(f*1.5,120),t+1.4);
   [[1,'sawtooth',.3],[2.001,'triangle',.13],[1,'sine',.3]].forEach(([m,ty,gn])=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;o.frequency.value=f*m;og.gain.value=gn;o.connect(og);og.connect(lp);o.start(t);o.stop(t+3.4)});
-  lp.connect(g);g.connect(out);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.setTargetAtTime(0,t+.01,.75)}
+  lp.connect(g);g.connect(dest||out);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.setTargetAtTime(0,t+.01,.75)}
 // notes stacked upward from the root, as a chord on a keyboard
 function midis(notes,root){const r=NOTES12.indexOf(root||notes[0]);let prev=-1;
   return [...new Set(notes)].map(n=>(NOTES12.indexOf(n)-r+12)%12).sort((a,b)=>a-b).map(s=>{let m=48+r+s;if(m<=prev)m+=12;prev=m;return m})}
@@ -227,6 +291,42 @@ function infoOf(ev){
   if(ev.type==="c")return "Triangle angles: "+ev.b[2].map(o=>`${o[0]} ${o[1].toFixed(1)}°`).join(", ");
   return ev.b[3].map(([n,L,nt])=>`${n} at ${L.toFixed(0)}° = ${nt}`).join(", ")}
 const TAG={c:"Three notes",d:"Four notes"};
+// ---------- the year as music ----------
+// twelve months, two bars each; every month snaps to the first chord found from its first day on
+let EVS=[],RANGE=null,PL=null,MONTHS=[];
+const hz=m=>+$('aref').value*Math.pow(2,(m-69)/12);
+const SYM={Major:'',Minor:'m',Diminished:'dim',Augmented:'aug',Sus4:'sus4'};
+const symOf=ev=>ev.type==='c'?'C'+SYM[ev.b[1]]:ev.b[2]+ev.b[1];
+function buildMonths(){MONTHS=[];if(!RANGE||!EVS.length)return;const d=new Date(RANGE.start);d.setDate(1);d.setHours(0,0,0,0);
+  for(let i=0;i<12;i++){const t=d.getTime();const ev=EVS.find(e=>e.t>=t)||EVS[EVS.length-1];MONTHS.push({t,label:d.toLocaleString('en',{month:'short'}),ev});d.setMonth(d.getMonth()+1)}}
+function drawTL(on){$('tl').innerHTML=MONTHS.map((m,i)=>`<button class="${m.ev.type}${i===on?' on':''}" data-i="${i}" aria-label="${m.label}: ${symOf(m.ev)}"><small>${m.label}</small>${esc(symOf(m.ev))}</button>`).join('')}
+// circle arpeggio: the chord's notes in their order on the circle of fifths, starting from the root, over two octaves
+function circleNotes(ev){const nb=notesOf(ev),root=nb.root||nb.notes[0],r=FIFTHS.indexOf(root),pr=NOTES12.indexOf(root);
+  const ord=[...new Set(nb.notes)].sort((a,b)=>((FIFTHS.indexOf(a)-r+12)%12)-((FIFTHS.indexOf(b)-r+12)%12));
+  const one=ord.map(n=>48+pr+((NOTES12.indexOf(n)-pr+12)%12));return [...one,...one.map(m=>m+12)]}
+function tick(f,t,v,dest){const a=audio(),g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(12000,f*10),t);lp.frequency.exponentialRampToValueAtTime(Math.max(f*1.5,150),t+.35);
+  [[1,'sawtooth',.28],[1,'sine',.32]].forEach(([m,ty,gn])=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;o.frequency.value=f*m;og.gain.value=gn;o.connect(og);og.connect(lp);o.start(t);o.stop(t+.7)});
+  lp.connect(g);g.connect(dest);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.setTargetAtTime(0,t+.02,.16)}
+function stopYear(){if(!PL)return;clearInterval(PL.iv);cancelAnimationFrame(PL.raf);try{PL.bus.gain.setTargetAtTime(0,ac.currentTime,.05)}catch(e){}const p=PL;setTimeout(()=>{try{p.bus.disconnect()}catch(e){}},500);
+  if(p.rec&&p.rec.state!=='inactive')setTimeout(()=>p.rec.stop(),400);PL=null;$('playY').textContent='▶ Play the year';drawTL(-1)}
+function playYear(){if(PL){stopYear();return}if(!MONTHS.length)return;
+  const a=audio();a.resume();const bus=a.createGain();bus.gain.value=1;bus.connect(out);
+  const bpm=Math.max(40,Math.min(240,+$('bpm').value||120)),step=60/bpm/4,perMonth=32,total=12*perMonth,t0=a.currentTime+.3;
+  PL={bus,t0,step,n:0,iv:0,raf:0,shown:-1,rec:null};
+  if($('rec').checked&&window.MediaRecorder){try{const dst=a.createMediaStreamDestination();bus.connect(dst);const ch=[],r=new MediaRecorder(dst.stream);
+    r.ondataavailable=e=>e.data.size&&ch.push(e.data);
+    r.onstop=()=>{const bl=new Blob(ch,{type:r.mimeType||'audio/webm'}),A=$('recA');A.href=URL.createObjectURL(bl);A.download='sky-music-'+fmt(RANGE.start).slice(0,7)+(/ogg/.test(bl.type)?'.ogg':'.webm');A.textContent='⬇ Download the recording';A.hidden=false};
+    r.start();PL.rec=r}catch(e){}}
+  const P=PL,sched=()=>{while(P.n<total&&P.t0+P.n*step<a.currentTime+.15){const i=Math.floor(P.n/perMonth),k=P.n%perMonth,ns=circleNotes(MONTHS[i].ev),t=P.t0+P.n*step;
+      tick(hz(ns[k%ns.length]),t,k%4===0?.34:.24,bus);
+      if(k%16===0)tick(hz(ns[0]-12),t,.3,bus);  // the root, low, at the start of each bar
+      P.n++}};
+  sched();P.iv=setInterval(sched,25);
+  $('playY').textContent='■ Stop';$('recA').hidden=true;
+  const loop=()=>{if(PL!==P)return;const i=Math.floor((a.currentTime-P.t0)/(step*perMonth));
+    if(i>=12){stopYear();return}
+    if(i>=0&&i!==P.shown){P.shown=i;const ev=MONTHS[i].ev,j=EVS.indexOf(ev);show(ev,$('list').children[j]);drawTL(i)}
+    P.raf=requestAnimationFrame(loop)};loop()}
 let cur=null;
 function render(svg,head,sub,ev){cur=ev;const nb=notesOf(ev);
   $("view").innerHTML=svg+`<div class="info"><b>${esc(head)}</b><br><small>${esc(sub)}</small></div>`+(nb?`<div class="row"><button class="pri" id="play">▶ Hear it</button></div>`:'');
@@ -259,7 +359,7 @@ async function run(){
           for(let mm=-180;mm<=180;mm+=4){const tt=t+mm*60000,r=match4(tt,c);if(!best||r[0]<best[1][0])best=[tt,r]}
           if(best[1][0]<=tol)evs.push({type:"d",t:best[0],b:best[1]})}}
       if(ci%5===0)await say(`Finding four-note chords… ${Math.round(100*ci/cs.length)}%`)}}
-  evs.sort((a,b)=>a.t-b.t);
+  stopYear();evs.sort((a,b)=>a.t-b.t);EVS=evs;RANGE={start,end};buildMonths();drawTL(-1);$('player').hidden=!evs.length
   $("list").innerHTML=evs.length?"":`<div class="ev"><div class="t">Nothing in this period</div></div>`;
   evs.forEach(ev=>{const b=document.createElement("button");b.className="ev";
     b._ev=ev;b.innerHTML=`<div class="d"><span class="tag ${ev.type}">${TAG[ev.type]}</span><span class="when">${fmt(ev.t)}</span></div><div class="t">${esc(titleOf(ev))}</div>`;
@@ -278,7 +378,11 @@ async function run(){
     document.querySelectorAll('.ev').forEach((b,i)=>{if(b._ev)b.querySelector('.when').textContent=fmt(b._ev.t)});
     if(cur)cur.type==='n'?skyNow():show(cur,document.querySelector('.ev.sel'))};
   $('aref').onchange=()=>{try{localStorage.setItem('tm-aref',$('aref').value)}catch(e){}};
-  $("go").onclick=run;$("now").onclick=skyNow;skyNow();run()})();
+  const info=on=>{$('infoP').hidden=!on;if(on)$('infoX').focus();else $('infoB').focus()};
+  $('infoB').onclick=()=>info(true);$('infoX').onclick=()=>info(false);
+  $('infoP').onclick=e=>{if(e.target.id==='infoP')info(false)};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('infoP').hidden)info(false)});
+  $("go").onclick=run;$("playY").onclick=playYear;$("tl").onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=MONTHS[+b.dataset.i];show(m.ev,$("list").children[EVS.indexOf(m.ev)]);if(!PL)drawTL(+b.dataset.i)};$("now").onclick=skyNow;skyNow();run()})();
 </script>
 </body>
 </html>
