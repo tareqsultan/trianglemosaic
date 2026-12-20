@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sky geometry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* IDEA: the Sun, the Earth and the planets draw triangles in the sky; when one of them has the
+   angles of a chord on the circle of fifths, the sky "plays" that chord */
+:root{--bg:#0f1f55;--panel:#132462;--ink:#eef2ff;--muted:#a8b3d6;--acc:#12b3a8;--coral:#e0785a;--gold:#e9b949;--blue:#6e8ceb;--violet:#b48ce0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:14px max(4vw,14px) 28px}
+h1{font:700 clamp(24px,5vw,32px)/1.1 "Reem Kufi",sans-serif;margin:4px 0 6px}
+.embed h1{display:none}
+.lead{color:var(--muted);margin:0 0 10px;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 14px}
+.ctl label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+input,select,button{font:500 15px "IBM Plex Sans",sans-serif;color:var(--ink);background:#16245e;border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:44px;padding:0 10px}
+input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--acc)}
+button{cursor:pointer;background:rgba(255,255,255,.07)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#04211f}
+button:disabled{opacity:.5}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.types{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.types label{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px}
+.status{font-size:13px;color:var(--muted);margin:10px 0}
+.layout{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:12px}
+@media (max-width:820px){.layout{grid-template-columns:1fr}.list{max-height:40vh!important}}
+.list{background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:16px;max-height:78vh;overflow:auto}
+.ev{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;border-radius:0;width:100%;text-align:left;min-height:0;display:block}
+.ev:hover,.ev.sel{background:rgba(18,179,168,.15)}
+.ev .d{font-size:12px;color:var(--muted)}
+.ev .t{font-size:15px;font-weight:500;margin-top:2px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;margin-right:6px;color:#04211f;vertical-align:middle}
+.tag.c{background:var(--coral)}.tag.d{background:var(--acc)}.tag.n{background:var(--violet)}
+.view{background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:8px;min-height:300px}
+.view svg{width:100%;height:auto;display:block}
+.info{font-size:15px;line-height:1.6;padding:8px 6px 2px}
+.info small{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px}
+.note{font-size:13px;color:var(--muted);margin:14px 0 0;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sky geometry</h1>
+  <p class="lead">The Sun, the Earth and a planet always form a triangle. Sometimes its angles match the triangle of a chord on the circle of fifths, the same triangle as the stone. Find those moments, see them, and hear them.</p>
+
+  <div class="ctl">
+    <label>From date<input type="date" id="from"></label>
+    <label>Days<input type="number" id="days" min="1" max="3650" value="365" style="width:90px"></label>
+    <label>Tolerance (°)<input type="number" id="tol" min="0.2" max="3" step="0.1" value="1" style="width:80px"></label>
+    <div class="types" role="group" aria-label="What to look for">
+      <label><input type="checkbox" id="tC" checked>Three-note chord</label>
+      <label><input type="checkbox" id="tD">Four-note chord</label>
+    </div>
+    <button id="go" class="pri">Search</button>
+    <button id="now">Sky now</button>
+    <label>Time zone<select id="tz"></select></label>
+    <label>Tuning, A =<select id="aref"><option value="440">440 Hz</option><option value="432">432 Hz</option><option value="415">415 Hz</option></select></label>
+  </div>
+  <p class="status" id="status" aria-live="polite"></p>
+  <div class="layout">
+    <div class="list" id="list"></div>
+    <div class="view" id="view"></div>
+  </div>
+  <p class="note">Positions come from JPL’s approximate orbital elements (good for 1800–2050), accurate to an hour or two. The time zone changes only the clock shown: the shapes happen at the same moment everywhere on Earth.
+  Three-note chord: the angles of the Sun–Earth–planet triangle match a chord’s triangle on the circle of fifths (major and minor 15°·45°·120°, mirrored; diminished 45°·45°·90°; augmented 60°·60°·60°; sus4 15°·15°·150°).
+  Four-note chord: the directions of four bodies seen from the Sun are read as notes, one half tone for every 30°, starting from C at 0° (the direction of the March equinox).</p>
+</div>
+
+<script>
+"use strict";
+if(parent!==self)document.body.classList.add('embed');
+const R2D=180/Math.PI,D2R=Math.PI/180;
+const EL={
+ "Mercury":[[0.38709927,0.20563593,7.00497902,252.25032350,77.45779628,48.33076593],[0.00000037,0.00001906,-0.00594749,149472.67411175,0.16047689,-0.12534081]],
+ "Venus":  [[0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255],[0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418]],
+ "Earth":  [[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0.0],[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0.0]],
+ "Mars":   [[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891],[0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343]],
+ "Jupiter":[[5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909],[-0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106]],
+ "Saturn": [[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448],[-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794]],
+ "Uranus": [[19.18916464,0.04725744,0.77263783,313.23810451,170.95427630,74.01692503],[-0.00196176,-0.00004397,-0.00242939,428.48202785,0.40805281,0.04240589]],
+ "Neptune":[[30.06992276,0.00859048,1.77004347,-55.12002969,44.96476227,131.78422574],[0.00026291,0.00005105,0.00035372,218.45945325,-0.32241464,-0.00508664]]};
+const BODIES=Object.keys(EL),PLANETS=BODIES.filter(n=>n!=="Earth"),OUTER=["Mars","Jupiter","Saturn","Uranus","Neptune"],HOUR=3600*1000;
+const COL={Sun:'#e9b949',Earth:'#6e8ceb',Mercury:'#c9c9d6',Venus:'#f0d9a0',Mars:'#e0785a',Jupiter:'#d9a878',Saturn:'#e6cf8f',Uranus:'#8fd9e0',Neptune:'#7f9cf5'};
+const jdOf=ms=>2440587.5+ms/86400000;
+function pos(name,ms){
+  const T=(jdOf(ms)-2451545.0)/36525,[b,r]=EL[name];
+  let [a,e,I,L,wb,Om]=b.map((x,i)=>x+r[i]*T);
+  const w=(wb-Om)*D2R,M=(((L-wb+180)%360+360)%360-180)*D2R;
+  let E=M+e*Math.sin(M);for(let k=0;k<30;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+  const xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E);
+  const O=Om*D2R,i=I*D2R,cw=Math.cos(w),sw=Math.sin(w),cO=Math.cos(O),sO=Math.sin(O),cI=Math.cos(i),sI=Math.sin(i);
+  return [(cw*cO-sw*sO*cI)*xp+(-sw*cO-cw*sO*cI)*yp,(cw*sO+sw*cO*cI)*xp+(-sw*sO+cw*cO*cI)*yp,(sw*sI)*xp+(cw*sI)*yp]}
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>Math.hypot(a[0],a[1],a[2]);
+const acosd=c=>Math.acos(Math.max(-1,Math.min(1,c)))*R2D;
+function angleSun(n,ms){const p=pos(n,ms),q=pos("Earth",ms);return acosd(dot3(p,q)/norm(p)/norm(q))}
+function elong(n,ms){const P=pos(n,ms),E=pos("Earth",ms);const v=[P[0]-E[0],P[1]-E[1],P[2]-E[2]],s=[-E[0],-E[1],-E[2]];return acosd(dot3(v,s)/norm(v)/norm(s))}
+const hlon=(n,ms)=>{const p=pos(n,ms);return((Math.atan2(p[1],p[0])*R2D)%360+360)%360};
+// time zone only changes the clock shown; the shapes in the sky happen at the same instant everywhere
+const tzOff=()=>{const v=document.getElementById('tz').value;return v==='local'?null:+v};
+function fmt(ms){const o=tzOff(),z=x=>String(x).padStart(2,"0");
+  if(o===null){const d=new Date(ms);return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`}
+  const d=new Date(ms+o*3600000);return `${d.getUTCFullYear()}-${z(d.getUTCMonth()+1)}-${z(d.getUTCDate())} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}`}
+const tzName=o=>o===0?'UTC':'UTC'+(o>0?'+':'−')+Math.floor(Math.abs(o))+(Math.abs(o)%1?':'+String(Math.round(Math.abs(o)%1*60)).padStart(2,'0'):'');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function localMinima(start,end,f,tol,stepH){
+  const out=[],step=stepH*HOUR;let a=start-2*step,va=f(a)[0],b=a+step,vb=f(b)[0];
+  while(b<end+step){const c=b+step,vc=f(c)[0];
+    if(vb<=va&&vb<vc&&vb<tol+1&&b>=start&&b<end){let best=null;
+      for(let m=-stepH*60;m<=stepH*60;m+=2){const t=b+m*60000,r=f(t);if(!best||r[0]<best[1][0])best=[t,r]}
+      if(best[1][0]<=tol)out.push(best)}
+    a=b;va=vb;b=c;vb=vc}
+  return out}
+
+// ---------- three-note chords ----------
+const CH={Major:[15,45,120],Minor:[15,120,45],Diminished:[45,45,90],Augmented:[60,60,60],Sus4:[15,15,150]};
+const CH_NOTES={Major:["C","G","E"],Minor:["C","G","Eb"],Diminished:["C","Eb","Gb"],Augmented:["C","E","Ab"],Sus4:["C","F","G"]};
+const FIFTHS=["C","G","D","A","E","B","Gb","Db","Ab","Eb","Bb","F"];
+function chordMatch(n,ms){
+  const aS=angleSun(n,ms),aE=elong(n,ms),aP=180-aS-aE,E=pos("Earth",ms),P=pos(n,ms);
+  let order=[["Sun",aS],["Earth",aE],[n,aP]];
+  if(E[0]*P[1]-E[1]*P[0]>0)order=order.reverse();
+  let best=null;
+  for(const [name,c] of Object.entries(CH))for(let r=0;r<3;r++){
+    const cc=c.slice(r).concat(c.slice(0,r)),dev=Math.max(...order.map((o,i)=>Math.abs(o[1]-cc[i])));
+    if(!best||dev<best[0])best=[dev,name,order]}
+  return best}
+
+// ---------- four-note chords ----------
+const NOTES12=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+const Q4={"dim7":[0,3,6,9],"7":[0,4,7,10],"maj7":[0,4,7,11],"m7":[0,3,7,10],"m7b5":[0,3,6,10],"add9":[0,2,4,7],"m(add9)":[0,2,3,7]};
+const Q4_N={"dim7":"diminished seventh","7":"dominant seventh","maj7":"major seventh","m7":"minor seventh","m7b5":"half-diminished","add9":"major add nine","m(add9)":"minor add nine"};
+function match4(ms,combo,lons){
+  const Ls=combo.map(n=>[n,lons?lons[n]:hlon(n,ms)]).sort((x,y)=>x[1]-y[1]);let best=null;
+  for(const [name,pcs] of Object.entries(Q4))for(let r=0;r<4;r++){
+    let pc=pcs.slice(r).concat(pcs.slice(0,r).map(c=>c+12));pc=pc.map(c=>c-pc[0]);
+    const res=Ls.map((l,i)=>l[1]-30*pc[i]);
+    const th=Math.atan2(res.reduce((s,v)=>s+Math.sin(v*D2R),0),res.reduce((s,v)=>s+Math.cos(v*D2R),0))*R2D;
+    const dev=Math.max(...res.map(v=>Math.abs((((v-th+180)%360)+360)%360-180)));
+    if(!best||dev<best[0]){
+      const notes=pc.map(p=>NOTES12[((Math.round(((((th+30*p)%360)+360)%360-15)/30))%12+12)%12]);
+      best=[dev,name,notes[(4-r)%4],Ls.map((l,i)=>[l[0],l[1],notes[i]])]}}
+  return best}
+function combos4(arr){const out=[];for(let a=0;a<arr.length;a++)for(let b=a+1;b<arr.length;b++)for(let c=b+1;c<arr.length;c++)for(let d=c+1;d<arr.length;d++)out.push([arr[a],arr[b],arr[c],arr[d]]);return out}
+const noteOfLon=L=>NOTES12[Math.floor((((L%360)+360)%360)/30)];
+
+// ---------- drawings ----------
+const svgDoc=(W,H,body,label)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="${esc(label)}" font-family="IBM Plex Sans, system-ui, sans-serif">${body}</svg>`;
+const f1=x=>x.toFixed(1);
+function fifthsPanel(CX,CY,R,notes){
+  let g=`<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="#12b3a8" stroke-width="3"/>`;const p12={};
+  FIFTHS.forEach((note,i)=>{const a=(-90+30*i)*D2R;p12[note]=[CX+R*Math.cos(a),CY+R*Math.sin(a)];
+    const on=notes.includes(note);
+    g+=`<text x="${f1(CX+(R+20)*Math.cos(a))}" y="${f1(CY+(R+20)*Math.sin(a)+6)}" text-anchor="middle" font-size="15" font-weight="${on?700:400}" fill="${on?'#e9b949':'#a8b3d6'}">${note}</text>`});
+  const ns=[...new Set(notes)].sort((a,b)=>FIFTHS.indexOf(a)-FIFTHS.indexOf(b));
+  g+=`<polygon points="${ns.map(x=>f1(p12[x][0])+","+f1(p12[x][1])).join(" ")}" fill="#e0785a" fill-opacity=".25" stroke="#e0785a" stroke-width="2.5" stroke-linejoin="round"/>`;
+  return g}
+function svgChord(ev){
+  const {t,n}=ev,[dev,cname,order]=ev.b;
+  const P3={Sun:[0,0],Earth:pos("Earth",t).slice(0,2)};P3[n]=pos(n,t).slice(0,2);
+  const ang=Object.fromEntries(order),vals=Object.values(P3),xs=vals.map(q=>q[0]),ys=vals.map(q=>q[1]);
+  const span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)),k=230/span;
+  const ox=85+(230-(Math.max(...xs)-Math.min(...xs))*k)/2,oy=165+(230-(Math.max(...ys)-Math.min(...ys))*k)/2;
+  const Q=Object.fromEntries(Object.entries(P3).map(([nm,q])=>[nm,[ox+(q[0]-Math.min(...xs))*k,oy+(Math.max(...ys)-q[1])*k]]));
+  const qs=Object.values(Q),cx=qs.reduce((s,q)=>s+q[0],0)/3,cy=qs.reduce((s,q)=>s+q[1],0)/3;
+  let g=`<polygon points="${qs.map(q=>f1(q[0])+","+f1(q[1])).join(" ")}" fill="#12b3a8" fill-opacity=".14" stroke="#eef2ff" stroke-width="2" stroke-linejoin="round"/>`;
+  for(const [nm,q] of Object.entries(Q)){const dx=q[0]-cx,dy=q[1]-cy,L=Math.hypot(dx,dy)||1;
+    g+=`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${nm==="Sun"?14:9}" fill="${COL[nm]}"/>
+<text x="${f1(q[0]+dx/L*38)}" y="${f1(q[1]+dy/L*38)}" text-anchor="middle" font-size="16" font-weight="500" fill="#eef2ff">${nm}</text>
+<text x="${f1(q[0]+dx/L*38)}" y="${f1(q[1]+dy/L*38+19)}" text-anchor="middle" font-size="15" fill="#e0785a">${ang[nm].toFixed(1)}°</text>`}
+  const cn=CH_NOTES[cname];
+  g+=fifthsPanel(590,300,120,cn)+`<text x="590" y="472" text-anchor="middle" font-size="15" fill="#a8b3d6">${cn.join("–")} on the circle of fifths</text>`;
+  return svgDoc(760,520,`<text x="380" y="38" text-anchor="middle" font-size="23" font-weight="700" fill="#eef2ff" font-family="Reem Kufi, sans-serif">${n} draws the ${cname.toLowerCase()} chord</text>
+<text x="380" y="68" text-anchor="middle" font-size="15" fill="#a8b3d6">${fmt(t)} · largest difference from the ideal angles ${dev.toFixed(2)}°</text>
+<text x="200" y="112" text-anchor="middle" font-size="14" fill="#a8b3d6">Sun, Earth and ${n}, true scale</text>${g}
+<text x="380" y="504" text-anchor="middle" font-size="12" fill="#a8b3d6">Same angles in both triangles: the chord on the circle of fifths and the shape in the sky</text>`,`${n} draws the ${cname} chord`)}
+function svgCircle(title,sub,pl,root,cname){
+  const CX=245,CY=310,R=135;
+  let g=`<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>`;
+  for(let i=0;i<12;i++){const a0=(90+30*i)*D2R,a=(90+30*i+15)*D2R;
+    g+=`<line x1="${f1(CX+(R-8)*Math.cos(a0))}" y1="${f1(CY-(R-8)*Math.sin(a0))}" x2="${f1(CX+(R+8)*Math.cos(a0))}" y2="${f1(CY-(R+8)*Math.sin(a0))}" stroke="rgba(255,255,255,.3)"/>
+<text x="${f1(CX+(R+24)*Math.cos(a))}" y="${f1(CY-(R+24)*Math.sin(a)+5)}" text-anchor="middle" font-size="12" fill="#a8b3d6">${NOTES12[i]}</text>`}
+  const P=pl.map(([n,L])=>[CX+R*Math.cos((90+L)*D2R),CY-R*Math.sin((90+L)*D2R)]);
+  if(pl.length>2)g+=`<polygon points="${P.map(p=>f1(p[0])+","+f1(p[1])).join(" ")}" fill="#12b3a8" fill-opacity=".14" stroke="#eef2ff" stroke-width="2" stroke-linejoin="round"/>`;
+  g+=`<circle cx="${CX}" cy="${CY}" r="13" fill="#e9b949"/>`;
+  pl.forEach(([n,L,note],i)=>{const [x,y]=P[i],dx=x-CX,dy=y-CY,d=Math.hypot(dx,dy);
+    g+=`<line x1="${CX}" y1="${CY}" x2="${f1(x)}" y2="${f1(y)}" stroke="rgba(255,255,255,.2)" stroke-dasharray="3,3"/><circle cx="${f1(x)}" cy="${f1(y)}" r="8" fill="${COL[n]}"/>
+<text x="${f1(x+dx/d*48)}" y="${f1(y+dy/d*48-2)}" text-anchor="middle" font-size="15" font-weight="500" fill="#eef2ff">${n}</text>
+<text x="${f1(x+dx/d*48)}" y="${f1(y+dy/d*48+15)}" text-anchor="middle" font-size="13" fill="#e0785a">${note} · ${L.toFixed(0)}°</text>`});
+  g+=`<text x="${CX}" y="${CY+R+70}" text-anchor="middle" font-size="13" fill="#a8b3d6">Directions seen from the Sun (30° = one half tone, 0° = C)</text>`;
+  g+=fifthsPanel(640,300,120,pl.map(x=>x[2]));
+  const seq=pl.slice().sort((a,b)=>((NOTES12.indexOf(a[2])-NOTES12.indexOf(root)+12)%12)-((NOTES12.indexOf(b[2])-NOTES12.indexOf(root)+12)%12)).map(x=>x[2]);
+  g+=`<text x="640" y="472" text-anchor="middle" font-size="15" fill="#eef2ff">${cname?root+cname+': ':''}${[...new Set(seq)].join(" ")}</text><text x="640" y="495" text-anchor="middle" font-size="13" fill="#a8b3d6">on the circle of fifths</text>`;
+  return svgDoc(830,560,`<text x="415" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#eef2ff" font-family="Reem Kufi, sans-serif">${esc(title)}</text>
+<text x="415" y="66" text-anchor="middle" font-size="15" fill="#a8b3d6">${esc(sub)}</text>${g}`,title)}
+function svgQuad(ev){const [dev,cname,root,pl]=ev.b;
+  return svgCircle(`Four-note chord: ${root}${cname} (${Q4_N[cname]})`,`${pl.map(x=>x[0]).join(", ")} · ${fmt(ev.t)} · largest difference ${dev.toFixed(2)}°`,pl,root,cname)}
+
+// ---------- sound ----------
+let ac=null,out=null;
+function audio(){if(ac)return ac;ac=new (window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();c.threshold.value=-12;c.connect(ac.destination);out=ac.createGain();out.gain.value=.55;out.connect(c);return ac}
+function pluck(f,t,v=.4){const a=audio(),g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=.8;
+  lp.frequency.setValueAtTime(Math.min(16000,f*14),t);lp.frequency.exponentialRampToValueAtTime(Math.max(f*1.5,120),t+1.4);
+  [[1,'sawtooth',.3],[2.001,'triangle',.13],[1,'sine',.3]].forEach(([m,ty,gn])=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;o.frequency.value=f*m;og.gain.value=gn;o.connect(og);og.connect(lp);o.start(t);o.stop(t+3.4)});
+  lp.connect(g);g.connect(out);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.setTargetAtTime(0,t+.01,.75)}
+// notes stacked upward from the root, as a chord on a keyboard
+function midis(notes,root){const r=NOTES12.indexOf(root||notes[0]);let prev=-1;
+  return [...new Set(notes)].map(n=>(NOTES12.indexOf(n)-r+12)%12).sort((a,b)=>a-b).map(s=>{let m=48+r+s;if(m<=prev)m+=12;prev=m;return m})}
+function playNotes(notes,root){const a=audio();a.resume();const ms=midis(notes,root),A=+$('aref').value,t0=a.currentTime+.05;
+  ms.forEach((m,i)=>pluck(A*Math.pow(2,(m-69)/12),t0+i*.28,.32));
+  ms.forEach(m=>pluck(A*Math.pow(2,(m-69)/12),t0+ms.length*.28+.35,.26))}
+const notesOf=ev=>ev.type==='c'?{notes:CH_NOTES[ev.b[1]],root:'C'}:ev.type==='d'?{notes:ev.b[3].map(x=>x[2]),root:ev.b[2]}:ev.type==='n'?{notes:ev.pl.map(x=>x[2]),root:null}:null;
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+function titleOf(ev){
+  if(ev.type==="c")return `${ev.n} draws the ${ev.b[1].toLowerCase()} chord`;
+  return `${ev.b[2]}${ev.b[1]}: ${ev.b[3].map(x=>x[0]).join(", ")}`}
+function infoOf(ev){
+  if(ev.type==="c")return "Triangle angles: "+ev.b[2].map(o=>`${o[0]} ${o[1].toFixed(1)}°`).join(", ");
+  return ev.b[3].map(([n,L,nt])=>`${n} at ${L.toFixed(0)}° = ${nt}`).join(", ")}
+const TAG={c:"Three notes",d:"Four notes"};
+let cur=null;
+function render(svg,head,sub,ev){cur=ev;const nb=notesOf(ev);
+  $("view").innerHTML=svg+`<div class="info"><b>${esc(head)}</b><br><small>${esc(sub)}</small></div>`+(nb?`<div class="row"><button class="pri" id="play">▶ Hear it</button></div>`:'');
+  if(nb)$('play').onclick=()=>playNotes(nb.notes,nb.root)}
+function show(ev,el){
+  document.querySelectorAll(".ev.sel").forEach(x=>x.classList.remove("sel"));if(el)el.classList.add("sel");
+  const svg=ev.type==="c"?svgChord(ev):svgQuad(ev);
+  render(svg,titleOf(ev),`${fmt(ev.t)} — ${infoOf(ev)}`,ev)}
+function skyNow(){
+  document.querySelectorAll(".ev.sel").forEach(x=>x.classList.remove("sel"));
+  const t=Date.now(),pl=BODIES.map(n=>{const L=hlon(n,t);return [n,L,noteOfLon(L)]}).sort((a,b)=>a[1]-b[1]);
+  const ev={type:'n',t,pl};
+  render(svgCircle('The sky now',fmt(t),pl,pl[0][2],''),'The planets now, seen from the Sun',pl.map(([n,L,nt])=>`${n} ${L.toFixed(0)}° = ${nt}`).join(", "),ev)}
+async function run(){
+  const btn=$("go");btn.disabled=true;
+  const [y,m,d]=$("from").value.split("-").map(Number);
+  const o=tzOff(),start=o===null?new Date(y,m-1,d).getTime():Date.UTC(y,m-1,d)-o*3600000,days=Math.max(1,Math.min(3650,+$("days").value||365)),end=start+days*86400000,tol=+$("tol").value||1;
+  let evs=[];
+  const say=s=>{$("status").textContent=s;return new Promise(r=>setTimeout(r,0))};
+  if($("tC").checked){await say("Finding three-note chords…");
+    for(const n of PLANETS){for(const [t,b] of localMinima(start,end,t=>chordMatch(n,t),tol,1))evs.push({type:"c",t,n,b});await say("Finding three-note chords… "+n)}}
+  if($("tD").checked){
+    const cs=combos4(BODIES),step=3*HOUR,grid=[];
+    await say("Finding four-note chords…");
+    for(let t=start-2*step;t<=end+2*step;t+=step){const lons={};for(const n of BODIES)lons[n]=hlon(n,t);grid.push([t,lons])}
+    for(let ci=0;ci<cs.length;ci++){
+      const c=cs[ci],dv=grid.map(([t,l])=>match4(t,c,l)[0]);
+      for(let i=1;i<grid.length-1;i++){const t=grid[i][0];
+        if(dv[i]<=dv[i-1]&&dv[i]<dv[i+1]&&dv[i]<tol+1.5&&t>=start&&t<end){let best=null;
+          for(let mm=-180;mm<=180;mm+=4){const tt=t+mm*60000,r=match4(tt,c);if(!best||r[0]<best[1][0])best=[tt,r]}
+          if(best[1][0]<=tol)evs.push({type:"d",t:best[0],b:best[1]})}}
+      if(ci%5===0)await say(`Finding four-note chords… ${Math.round(100*ci/cs.length)}%`)}}
+  evs.sort((a,b)=>a.t-b.t);
+  $("list").innerHTML=evs.length?"":`<div class="ev"><div class="t">Nothing in this period</div></div>`;
+  evs.forEach(ev=>{const b=document.createElement("button");b.className="ev";
+    b._ev=ev;b.innerHTML=`<div class="d"><span class="tag ${ev.type}">${TAG[ev.type]}</span><span class="when">${fmt(ev.t)}</span></div><div class="t">${esc(titleOf(ev))}</div>`;
+    b.onclick=()=>show(ev,b);$("list").appendChild(b)});
+  $("status").textContent=`${evs.length} moments in ${days} days from ${fmt(start).slice(0,10)}.`;
+  if(evs.length)show(evs[0],$("list").firstChild);
+  btn.disabled=false}
+(function init(){
+  const n=new Date(),z=x=>String(x).padStart(2,"0");
+  $("from").value=`${n.getFullYear()}-${z(n.getMonth()+1)}-${z(n.getDate())}`;
+  const offs=[];for(let h=-12;h<=14;h++)offs.push(h);[-3.5,3.5,4.5,5.5,5.75,6.5,9.5].forEach(h=>offs.push(h));offs.sort((a,b)=>a-b);
+  const my=-n.getTimezoneOffset()/60;
+  $('tz').innerHTML=`<option value="local">This device (${tzName(my)})</option>`+offs.map(h=>`<option value="${h}">${tzName(h)}</option>`).join('');
+  try{const s=localStorage.getItem('tm-aref');if(s)$('aref').value=s;const t=localStorage.getItem('tm-tz');if(t&&[...$('tz').options].some(x=>x.value===t))$('tz').value=t}catch(e){}
+  $('tz').onchange=()=>{try{localStorage.setItem('tm-tz',$('tz').value)}catch(e){}
+    document.querySelectorAll('.ev').forEach((b,i)=>{if(b._ev)b.querySelector('.when').textContent=fmt(b._ev.t)});
+    if(cur)cur.type==='n'?skyNow():show(cur,document.querySelector('.ev.sel'))};
+  $('aref').onchange=()=>{try{localStorage.setItem('tm-aref',$('aref').value)}catch(e){}};
+  $("go").onclick=run;$("now").onclick=skyNow;skyNow();run()})();
+</script>
+</body>
+</html>
