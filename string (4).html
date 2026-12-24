@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triangle and string</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* IDEA: the triangle's angles 15 : 45 : 120 unroll into lengths 1 : 3 : 8 on one string;
+   a finger on the string turns length into pitch, and the numbers become intervals you hear */
+:root{--bg:#0f1f55;--panel:#132462;--ink:#eef2ff;--muted:#a8b3d6;--acc:#12b3a8;--coral:#e0785a;--gold:#e9b949;--blue:#6e8ceb}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:14px max(4vw,14px) 28px}
+h1{font:700 clamp(24px,5vw,32px)/1.1 "Reem Kufi",sans-serif;margin:4px 0 6px}
+.embed h1{display:none}
+.lead{color:var(--muted);margin:0 0 8px;font-size:15px}
+.stage{background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:6px;touch-action:none;user-select:none}
+svg{display:block;width:100%;height:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,select{font:500 15px "IBM Plex Sans",sans-serif;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer}
+select{background:#16245e}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri,button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04211f}
+.read{margin-top:10px;background:var(--panel);border-radius:14px;padding:12px 14px;border:1px solid rgba(255,255,255,.14)}
+.big{font:700 clamp(26px,7vw,36px)/1.15 "Reem Kufi",sans-serif}
+.big small{font:500 16px "IBM Plex Sans",sans-serif;color:var(--muted);margin-left:6px}
+.int{font:500 19px/1.3 "Reem Kufi",sans-serif;color:var(--gold);margin-top:2px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 14px;margin-top:8px;font-size:14px;color:var(--muted)}
+.facts b{display:block;color:var(--ink);font-size:16px;font-weight:500}
+label.sl{display:block;font-size:13px;color:var(--muted);margin-top:10px}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+.chips button{font-size:14px}
+.era{background:var(--panel);border-radius:12px;padding:10px 14px;margin-top:8px;border-left:4px solid var(--acc)}
+.era b{font:600 17px 'Reem Kufi',sans-serif}
+.era span{color:var(--muted);font-size:13px}
+.era p{margin:4px 0 0;font-size:15px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:18px;height:0;border-top:2px solid var(--acc);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:2px dashed var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Triangle and string</h1>
+  <p class="lead" id="lead">The stone’s triangle has the angles 15°, 45° and 120°. Divide them by 15° and they become 1, 3 and 8: three lengths on one string.</p>
+
+  <div class="stage" id="stage"><svg id="sv" viewBox="0 0 360 290" role="img" aria-label="The triangle unrolling into lengths on a string, with a movable finger"></svg></div>
+
+  <div class="row" id="eras" role="group" aria-label="Which tuning to show on the string"></div>
+  <div class="era" aria-live="polite"><b id="eT"></b> <span id="eW"></span><p id="eX"></p></div>
+  <div class="row">
+    <button id="unB" class="pri">Unroll the angles</button>
+    <button id="plB">Pluck</button>
+    <button id="opB">Open string</button>
+    <button id="boB">Both together</button>
+    <button id="snB" aria-pressed="true">Snap to ratios</button>
+  </div>
+  <label class="sl" for="pos" id="posL">Finger position on the string (sounding length, from 1 to 8)</label>
+  <input type="range" id="pos" min="1" max="8" step="0.001" value="4">
+
+  <div class="read" aria-live="polite">
+    <div class="big" id="rRatio">8 : 4</div>
+    <div class="int" id="rInt">Octave</div>
+    <div class="facts">
+      <div>Sounding length<b id="rLen">4 of 8</b></div>
+      <div>As a fraction<b id="rFrac">1/2</b></div>
+      <div>Note<b id="rNote">C4</b></div>
+      <div>Frequency<b id="rHz">262 Hz</b></div>
+      <div>Size<b id="rCents">1200 cents</b></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label for="aref" style="font-size:13px;color:var(--muted)">Tuning, A =</label>
+      <select id="aref" style="flex:0 0 auto"><option value="440">440 Hz</option><option value="432">432 Hz</option><option value="415">415 Hz (Baroque)</option></select>
+    </div>
+  </div>
+  <p class="note" id="nt">The whole string is the 120° angle. Put the finger on 3 and you hear the 45° angle against it: 8 : 3, an octave and a fourth. Put it on 1 and you hear the 15° angle: 8 : 1, three octaves. The white arrows mark the triangle’s two angles. Choose an era to see where its musicians placed their notes. Changing the tuning moves every note together; the ratios stay the same.</p>
+</div>
+<script>
+if(parent!==self)document.body.classList.add('embed');
+const $=id=>document.getElementById(id),sv=$('sv'),NS='http://www.w3.org/2000/svg';
+const R=Math.PI/180,X0=24,SPAN=312,SY=236;
+// the stone's two faces: face 1 for the Pythagorean string, face 2 (with the number 5) for the Renaissance
+const FACES={
+ f1:{A:45,B:15,C:120,unit:15,N:8,tri:[[8,3,'Octave and fourth: the 45° angle'],[8,1,'Three octaves: the 15° angle']],
+   lead:'The stone’s first face has the angles 15°, 45° and 120°. Divide them by 15° and they become 1, 3 and 8: three lengths on one string.',
+   note:'The whole string is the 120° angle. Put the finger on 3 and you hear the 45° angle against it: 8 : 3, an octave and a fourth. Put it on 1 and you hear the 15° angle: 8 : 1, three octaves.'},
+ f2:{A:60,B:20,C:100,unit:20,N:5,tri:[[5,3,'Major sixth (5 : 3): the 60° angle'],[5,1,'Two octaves and a major third (5 : 1): the 20° angle']],
+   lead:'The stone’s second face has the angles 20°, 60° and 100°. Divide them by 20° and they become 1, 3 and 5: the number 5 enters, as it did in the Renaissance.',
+   note:'The whole string is the 100° angle. Put the finger on 3 and you hear the 60° angle against it: 5 : 3, a major sixth. Put it on 1 and you hear the 20° angle: 5 : 1, two octaves and a major third.'},
+ // China: the finger divides the string in two, and the two parts always add up to the whole,
+ // so the whole string's angle is always 90°: a right triangle whose corner rides on a half circle
+ cn:{dyn:1,N:8,tri:[],
+   lead:'On the guqin the finger divides the string into two parts, and the two parts always make the whole. Read as angles, the whole is always 90°: every position is a right triangle, and its corner travels along a half circle.',
+   note:'The sounding part and the silent part are the triangle’s two smaller angles; together they make the right angle of the whole string. Slide the finger and watch the corner glide on the half circle: the angles become a curve.'}};
+const COL={A:'#e9b949',B:'#12b3a8',C:'#e0785a'};
+let face='f1',N=8,UNIT=SPAN/8,TA,TB,TC,ANG,TRI;
+const sx=u=>X0+u*UNIT;
+function arcPts(a,n=40){const r=a.role==='C'?16:a.role==='A'?26:72,s=a.from*R,e=a.to*R,pts=[];
+  for(let i=0;i<=n;i++){const t=s+(e-s)*i/n;pts.push([a.v[0]+r*Math.cos(t),a.v[1]+r*Math.sin(t)])}return pts}
+// the marks of each era: sounding length L on a string of 8, for the ratio num : den
+const mk=(num,den,name,extra={})=>Object.defineProperty(Object.assign({num,den,name},extra),'L',{get(){return N*this.den/this.num}});
+const ERAS={
+ pyth:{label:'Pythagoras',when:'Samos, 6th century BCE',col:'#12b3a8',dash:0,
+   text:'Only the numbers 2 and 3. Halve the string for the octave, take two thirds for the fifth, three quarters for the fourth. Stacking fifths gives the whole tone 9 : 8.',
+   marks:[mk(2,1,'Octave'),mk(3,2,'Fifth'),mk(4,3,'Fourth'),mk(9,8,'Whole tone'),mk(3,1,'Octave and fifth'),mk(4,1,'Two octaves'),mk(6,1,'Two octaves and a fifth'),mk(81,64,'Pythagorean major third (81 : 64)'),mk(256,243,'Pythagorean half tone (256 : 243)')]},
+ farabi:{label:'Al-Farabi',when:'Baghdad and Aleppo, 10th century',col:'#e9b949',dash:0,
+   text:'In his Great Book of Music, al-Farabi measured the frets of the oud. Besides the Pythagorean frets, he describes two middle frets: the Persian middle fret (81 : 68) and the fret of Zalzal (27 : 22), a third that is neither major nor minor.',
+   marks:[mk(9,8,'Sabbaba fret: whole tone (9 : 8)'),mk(81,68,'Persian middle fret (81 : 68)'),mk(27,22,'Middle fret of Zalzal (27 : 22), a neutral third'),mk(81,64,'Binsir fret: major third (81 : 64)'),mk(4,3,'Khinsir fret: fourth (4 : 3)'),mk(3,2,'Fifth'),mk(2,1,'Octave'),mk(4,1,'Two octaves')]},
+ ren:{label:'Renaissance',when:'Zarlino, Venice, 1558',col:'#6e8ceb',dash:1,
+   text:'The string now uses the stone’s second face. Gioseffo Zarlino let the number 5 into harmony. The major third becomes 5 : 4 and the minor third 6 : 5: sweeter than the Pythagorean thirds, and the basis of chords in three voices.',
+   marks:[mk(16,15,'Diatonic half tone (16 : 15)'),mk(9,8,'Major whole tone (9 : 8)'),mk(6,5,'Minor third (6 : 5)'),mk(5,4,'Major third (5 : 4)'),mk(4,3,'Fourth'),mk(3,2,'Fifth'),mk(8,5,'Minor sixth (8 : 5)'),mk(5,3,'Major sixth (5 : 3)'),mk(15,8,'Major seventh (15 : 8)'),mk(2,1,'Octave'),mk(5,2,'Octave and major third'),mk(4,1,'Two octaves')]},
+ china:{label:'China',when:'The guqin, zither of the sages',col:'#b48ce0',dash:0,
+   text:'The guqin has 13 hui, small inlaid dots that mark where the string divides into simple parts: 1/2, 1/3, 1/4, 1/5, 1/6, 1/8, never 1/7. Its music glides: the finger slides between the hui after the pluck, so the pitch moves in curves rather than steps.',
+   marks:[mk(8,7,'Hui 13: 8 : 7'),mk(6,5,'Hui 12: minor third (6 : 5)'),mk(5,4,'Hui 11: major third (5 : 4)'),mk(4,3,'Hui 10: fourth (4 : 3)'),mk(3,2,'Hui 9: fifth (3 : 2)'),mk(5,3,'Hui 8: major sixth (5 : 3)'),mk(2,1,'Hui 7: half the string, the octave (2 : 1)'),mk(5,2,'Hui 6: octave and major third (5 : 2)'),mk(3,1,'Hui 5: octave and fifth (3 : 1)'),mk(4,1,'Hui 4: two octaves (4 : 1)'),mk(5,1,'Hui 3: two octaves and a major third (5 : 1)'),mk(6,1,'Hui 2: two octaves and a fifth (6 : 1)'),mk(8,1,'Hui 1: three octaves (8 : 1)')]},
+ equal:{label:'Equal temperament',when:'Zhu Zaiyu and Simon Stevin, about 1600; standard today',col:'#e0785a',dash:0,
+   text:'The octave is split into twelve equal half tones, each 2 to the power 1/12. No ratio is exact except the octave, but every key sounds the same, so a piano can play in all of them.',
+   marks:Array.from({length:37},(_,n)=>Object.defineProperty({n,num:Math.pow(2,n/12),den:1,name:n?n+' equal half tone'+(n>1?'s':'')+' ('+(n*100)+' cents)':'Unison',eq:1},'L',{get(){return N*Math.pow(2,-this.n/12)}}))}};
+let era='pyth';
+// the right triangle for the finger's place: angle at B = sounding part, angle at A = silent part, 90° at the corner
+function cnGeom(){const a=90*L/N,b=90-a,d=292*Math.cos(b*R);TC=[TA[0]+d*Math.cos(b*R),TA[1]-d*Math.sin(b*R)];
+  const dir=(p,q)=>Math.atan2(q[1]-p[1],q[0]-p[0])/R,f=x=>+x.toFixed(2);
+  ANG=[{role:'B',v:TB,deg:f(a),from:180,to:180+a,len:f(L),y:204,lab:[-86,-6]},{role:'A',v:TA,deg:f(b),from:-b,to:0,len:f(N-L),y:187,lab:[40,-8]},
+       {role:'C',v:TC,deg:90,from:b>.5?dir(TC,TB):0,to:b>.5?dir(TC,TA):0,len:N,y:170,lab:[0,-14]}];
+  ANG.forEach(x=>{x.col=COL[x.role];x.name=x.deg+'°'})}
+function setFace(k){const oldN=N;face=k;const F=FACES[k];N=F.N;UNIT=SPAN/N;TA=[34,130];TB=[326,130];
+  if(F.dyn){TRI=[mk(1,1,'Open string: the undivided whole')];$('pos').max=N;$('posL').textContent='Finger position on the string (sounding length, from 1 to '+N+')';
+    $('lead').textContent=F.lead;$('nt').textContent=F.note+' Choose an era to see where its musicians placed their notes. Changing the tuning moves every note together; the ratios stay the same.';
+    if(typeof L==='number')L=Math.max(1,Math.min(N,L*N/oldN));cnGeom();return}
+  const ac=Math.sin(F.B*R)/Math.sin(F.C*R)*292;TC=[TA[0]+ac*Math.cos(F.A*R),TA[1]-ac*Math.sin(F.A*R)];
+  const dir=(p,q)=>Math.atan2(q[1]-p[1],q[0]-p[0])/R;
+  ANG=[{role:'B',v:TB,deg:F.B,from:180,to:180+F.B,len:F.B/F.unit,y:204,lab:[-86,-6]},{role:'A',v:TA,deg:F.A,from:-F.A,to:0,len:F.A/F.unit,y:187,lab:[40,-8]},
+       {role:'C',v:TC,deg:F.C,from:dir(TC,TB),to:dir(TC,TA),len:N,y:170,lab:[0,-14]}];
+  ANG.forEach(a=>{a.col=COL[a.role];a.name=a.deg+'°'});
+  TRI=[mk(1,1,'Unison: the open string, the '+F.C+'° angle'),...F.tri.map(([n,d,nm])=>mk(n,d,nm,{tri:1}))];
+  $('pos').max=N;$('posL').textContent='Finger position on the string (sounding length, from 1 to '+N+')';
+  $('lead').textContent=F.lead;$('nt').textContent=F.note+' The white arrows mark the triangle’s two smaller angles. Choose an era to see where its musicians placed their notes. Changing the tuning moves every note together; the ratios stay the same.';
+  if(typeof L==='number')L=Math.max(1,Math.min(N,L*N/oldN))}
+const allMarks=()=>[...TRI,...ERAS[era].marks];
+let unroll=0,target=0,L=4,snap=true,lit=null;
+function lerp(a,b,t){return a+(b-a)*t}
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+function draw(){const t=ease(unroll);let s='';
+  if(FACES[face].dyn){cnGeom();s+='<path d="M'+TA[0]+' '+TA[1]+' A146 146 0 0 1 '+TB[0]+' '+TB[1]+'" fill="none" stroke="#b48ce0" stroke-opacity="'+(0.55*(1-t))+'" stroke-width="1.2" stroke-dasharray="4 4"/>'}
+  // triangle sides fade as it unrolls
+  s+='<polygon points="'+[TA,TB,TC].map(p=>p.join(',')).join(' ')+'" fill="rgba(18,179,168,'+(0.18*(1-t))+')" stroke="#fff" stroke-opacity="'+(0.85*(1-t)+0.08)+'" stroke-width="1.6" stroke-linejoin="round"/>';
+  ANG.forEach(a=>{const P=arcPts(a),n=P.length-1,x1=sx(0),x2=sx(a.len);
+    const Q=P.map((p,i)=>[lerp(p[0],lerp(x1,x2,i/n),t),lerp(p[1],a.y,t)]);
+    s+='<polyline points="'+Q.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="'+a.col+'" stroke-width="5" stroke-linecap="round"/>';
+    const end=a.len===N?[sx(0),a.y-8]:[sx(a.len)+8,a.y+4],lx=lerp(a.v[0]+a.lab[0],end[0],t),ly=lerp(a.v[1]+a.lab[1],end[1],t);
+    s+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" fill="'+a.col+'" font-size="14" font-family="Reem Kufi,sans-serif" text-anchor="'+(t>.5||a.role==='A'?'start':'middle')+'">'+a.name+(t>.95?' → '+a.len:'')+'</text>'});
+  if(t<.05){const F=FACES[face];s+='<text x="180" y="'+(F.dyn?150:170)+'" fill="#a8b3d6" font-size="12" text-anchor="middle">'+(F.dyn?'÷ '+(90/N)+'° → '+(+L.toFixed(2))+' + '+(+(N-L).toFixed(2))+' = '+N:'÷ '+F.unit+'° → '+(F.B/F.unit)+' : '+(F.A/F.unit)+' : '+N)+'</text>'}
+  // the string
+  s+='<line x1="'+sx(0)+'" y1="'+SY+'" x2="'+sx(N)+'" y2="'+SY+'" stroke="#a8b3d6" stroke-width="2"/>';
+  s+='<rect x="'+(sx(0)-6)+'" y="'+(SY-12)+'" width="6" height="24" rx="2" fill="#a8b3d6"/><rect x="'+sx(N)+'" y="'+(SY-12)+'" width="6" height="24" rx="2" fill="#a8b3d6"/>';
+  for(let u=0;u<=N;u++)s+='<text x="'+sx(u)+'" y="'+(SY+30)+'" fill="#a8b3d6" font-size="11" text-anchor="middle">'+u+'</text>';
+  const E=ERAS[era];E.marks.forEach(m=>{if(m.L<1-1e-6)return;const x=sx(m.L),on=lit===m;s+='<line x1="'+x+'" y1="'+(SY+8)+'" x2="'+x+'" y2="'+(SY+19)+'" stroke="'+E.col+'" stroke-width="'+(on?3.2:1.7)+'"'+(E.dash?' stroke-dasharray="2 2"':'')+'/>'});
+  TRI.filter(m=>m.tri).forEach(m=>{const x=sx(m.L);s+='<path d="M'+(x-5)+' '+(SY-17)+' h10 l-5 8z" fill="#fff"/>'});
+  // sounding part and finger
+  s+='<line x1="'+sx(0)+'" y1="'+SY+'" x2="'+sx(L)+'" y2="'+SY+'" stroke="#e9b949" stroke-width="4" stroke-linecap="round"/>';
+  s+='<g id="fing" style="cursor:grab"><rect x="'+(sx(L)-22)+'" y="'+(SY-30)+'" width="44" height="60" fill="transparent"/><circle cx="'+sx(L)+'" cy="'+SY+'" r="11" fill="#fff" stroke="#e9b949" stroke-width="3"/></g>';
+  sv.innerHTML=s}
+// ratios and names
+function frac(x){let best=null;allMarks().filter(m=>!m.eq).forEach(m=>{const c=Math.abs(1200*Math.log2(x/(m.num/m.den)));if(c<15&&(!best||c<best.c))best={n:m.num,d:m.den,c}});return best}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const NN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+function f0(){return +$('aref').value*Math.pow(2,(48-69)/12)}  // open string = C3
+function readout(){const r=N/L,hz=f0()*r,midi=57+12*Math.log2(hz/+$('aref').value)+12,nm=Math.round(midi),dev=Math.round((midi-nm)*100);
+  const m=allMarks().find(m=>Math.abs(m.L-L)<1e-3);lit=m||null;
+  $('rRatio').innerHTML=N+' : '+(+L.toFixed(2))+(m&&!m.eq?' <small>= '+m.num+' : '+m.den+'</small>':m&&m.eq?' <small>= 2^('+Math.round(12*Math.log2(N/m.L))+'/12)</small>':'');
+  const fr=frac(r);$('rInt').textContent=m?m.name:fr?'Close to '+fr.n+' : '+fr.d:'Between the ratios';
+  $('rLen').textContent=(+L.toFixed(2))+' of '+N;
+  const g=fr?gcd(fr.d,fr.n):1;$('rFrac').textContent=fr?(fr.d/g)+'/'+(fr.n/g)+' of the string':(L/8).toFixed(3)+' of the string';
+  $('rNote').textContent=NN[((nm%12)+12)%12]+(Math.floor(nm/12)-1)+(dev?(dev>0?' +':' ')+dev+'¢':'');
+  $('rHz').textContent=Math.round(hz)+' Hz';$('rCents').textContent=Math.round(1200*Math.log2(r))+' cents';
+  $('pos').value=L;$('pos').setAttribute('aria-valuetext','Sounding length '+(+L.toFixed(2))+' of '+N+', '+$('rInt').textContent)}
+function setL(v,doSnap){v=Math.max(1,Math.min(N,v));if(snap&&doSnap){let b=null;allMarks().forEach(m=>{const d=Math.abs(m.L-v);if(d<(ERAS[era].marks.length>20?.05:.12)&&(!b||d<b.d))b={d,L:m.L}});if(b)v=b.L}L=v;readout();draw()}
+
+// sound: a plucked string, and a quiet hum while the finger slides
+let ac=null,out,hum=null;
+function audio(){if(ac)return ac;ac=new (window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();c.threshold.value=-12;c.connect(ac.destination);out=ac.createGain();out.gain.value=.6;out.connect(c);return ac}
+function pluck(f,when,v=.5){const a=audio();a.resume();const t=when||a.currentTime+.01,g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=.8;
+  lp.frequency.setValueAtTime(Math.min(16000,f*14),t);lp.frequency.exponentialRampToValueAtTime(Math.max(f*1.5,120),t+1.4);
+  [[1,'sawtooth',.32],[2.001,'triangle',.14],[1,'sine',.3]].forEach(([m,ty,gn])=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;o.frequency.value=f*m;og.gain.value=gn;o.connect(og);og.connect(lp);o.start(t);o.stop(t+3.2)});
+  lp.connect(g);g.connect(out);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.setTargetAtTime(0,t+.01,.7)}
+function humOn(){const a=audio();a.resume();if(hum)return;const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f0()*N/L;g.gain.value=0;g.gain.setTargetAtTime(.12,a.currentTime,.05);o.connect(g);g.connect(out);o.start();hum={o,g}}
+function humSet(){if(hum)hum.o.frequency.setTargetAtTime(f0()*N/L,ac.currentTime,.02)}
+function humOff(){if(!hum)return;const h=hum;hum=null;h.g.gain.setTargetAtTime(0,ac.currentTime,.04);h.o.stop(ac.currentTime+.3)}
+
+// drag the finger along the string
+let drag=false;
+function uAt(e){const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*360;return (x-X0)/UNIT}
+sv.addEventListener('pointerdown',e=>{const r=sv.getBoundingClientRect(),y=(e.clientY-r.top)/r.height*290;if(y<SY-40)return;
+  drag=true;sv.setPointerCapture(e.pointerId);setL(uAt(e),true);humOn()});
+sv.addEventListener('pointermove',e=>{if(!drag)return;const before=lit;setL(uAt(e),true);humSet();if(lit&&lit!==before)pluck(f0()*N/L,0,.25)});
+const end=()=>{if(!drag)return;drag=false;humOff();pluck(f0()*N/L)};
+sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end);
+$('pos').addEventListener('input',()=>{setL(+$('pos').value,false)});
+$('pos').addEventListener('change',()=>pluck(f0()*N/L));
+$('plB').onclick=()=>pluck(f0()*N/L);
+$('opB').onclick=()=>pluck(f0());
+$('boB').onclick=()=>{const a=audio(),t=a.currentTime+.02;pluck(f0(),t,.4);pluck(f0()*N/L,t,.4)};
+$('snB').onclick=()=>{snap=!snap;$('snB').setAttribute('aria-pressed',snap)};
+$('aref').onchange=()=>{readout()};
+// unroll animation
+let anim=0;
+$('unB').onclick=()=>{target=target?0:1;$('unB').textContent=target?'Fold back into the triangle':'Unroll the angles';
+  const from=unroll,t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1400;cancelAnimationFrame(anim);
+  const st=n=>{const k=dur?Math.min(1,(n-t0)/dur):1;unroll=from+(target-from)*k;draw();if(k<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)};
+function eraUI(){$('eras').innerHTML=Object.entries(ERAS).map(([k,e])=>'<button data-e="'+k+'" aria-pressed="'+(k===era)+'">'+e.label+'</button>').join('');
+  const E=ERAS[era];$('eT').textContent=E.label;$('eW').textContent='· '+E.when;$('eX').textContent=E.text;document.querySelector('.era').style.borderLeftColor=E.col}
+$('eras').onclick=e=>{const b=e.target.closest('button');if(!b)return;era=b.dataset.e;const nf=era==='ren'?'f2':era==='china'?'cn':'f1';if(nf!==face)setFace(nf);eraUI();setL(L,true);pluck(f0()*N/L,0,.35)};
+setFace('f1');eraUI();readout();draw();
+</script>
+</body>
+</html>
