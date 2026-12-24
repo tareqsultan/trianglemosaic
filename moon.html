@@ -88,6 +88,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pill{display:block;font-size:12px;line-height:1.3;padding:2px 5px;border-radius:6px;background:#1b2c72;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill b{color:var(--acc);font-weight:500}
 .pill.f b{color:var(--moon)}
+.pill.r{background:transparent;border:1px dashed rgba(255,255,255,.3)}.pill.r b{color:var(--muted)}
 @media(max-width:600px){.day{min-height:74px;padding:4px}.day .n{font-size:14px}.pill{font-size:11px;padding:1px 3px}.pill i{display:none}.day svg{width:18px;height:18px}}
 </style>
 <div class="calbar">
@@ -107,9 +108,9 @@ h2{font-size:clamp(22px,4vw,28px);margin:30px 0 8px}
 .row{display:flex;gap:8px;margin-top:12px}
 </style>
 <h2>The ratios the Moon plays</h2>
-<p class="note" style="margin-top:0">The lit part of the disk is the sounding part of the string: lit fraction = (1 + cos angle) ÷ 2. Each ratio comes twice a month, once while the Moon waxes and once while it wanes.</p>
+<p class="note" style="margin-top:0">The lit part of the disk is the sounding part of the string: lit fraction = (1 + cos angle) ÷ 2. Each ratio comes twice a month, once while the Moon waxes and once while it wanes. ▲ marks the ratios that the stone’s own angles give: 120° gives two octaves, 60° gives the fourth. When less than a fifth of the disk is lit, the string rests.</p>
 <div class="legend" id="legend"></div>
-<p class="note">Times follow the time zone you choose; the Moon’s shapes happen at the same moment everywhere. Positions come from the JPL mean orbital elements for the Earth and a short lunar series (Meeus), good to about half an hour. The triangle's angle is exact; its sides are squeezed so the Sun fits. A day with no ratio shows the sky at noon. Tapping a day plays the open string (C3, at the tuning you choose), then the note of the lit part, then both together; "Sound on" turns this off. On an iPhone, turn the volume up.</p>
+<p class="note">Times follow the time zone you choose; the Moon’s shapes happen at the same moment everywhere. Positions come from the JPL mean orbital elements for the Earth and a short lunar series (Meeus), good to about half an hour. The triangle's angle is exact; its sides are squeezed so the Sun fits. A day with no ratio shows the sky at noon. The full Moon never quite reaches the open string, because the Moon rarely sits exactly on the Sun–Earth line; the open string itself, an angle of 0°, happens only in a lunar eclipse. Tapping a day plays the open string (C3, at the tuning you choose), then the note of the lit part, then both together; "Sound on" turns this off. On an iPhone, turn the volume up.</p>
 </div>
 
 <div id="infoP" hidden role="dialog" aria-modal="true" aria-labelledby="infoH"><div class="card">
@@ -129,6 +130,8 @@ h2{font-size:clamp(22px,4vw,28px);margin:30px 0 8px}
   <h3>Ptolemy: the phases as intervals <span>Alexandria, 2nd century CE</span></h3>
   <p>In the third book of his <i>Harmonics</i> Ptolemy set the angles between heavenly bodies (opposition, the triangle, the square, the hexagon) beside the ratios of music. The Moon’s phases are exactly such angles with the Sun: new Moon when they meet, a quarter at the square, full Moon at the opposition.</p>
 
+  <p>Ptolemy wrote this in the setting of astrology, as did most of his age. We take from him only the geometry: the angle between two lights, read as a ratio.</p>
+
   <h3>China: a pitch for every month</h3>
   <p>In ancient China the twelve pitch pipes, the <i>shi’er lü</i>, were tuned by fifths, the same 3 : 2 step as Pythagoras, and assigned to the twelve months of the year. Court astronomers and musicians followed the turning year as a turning scale.</p>
 
@@ -138,7 +141,14 @@ h2{font-size:clamp(22px,4vw,28px);margin:30px 0 8px}
   <h3>What this page does</h3>
   <p>For every moment it computes the angle at the Moon from the positions of the Sun, the Earth and the Moon. The part of the Moon we see lit is the part of the string that sounds:</p>
   <p class="eq">lit part = (1 + cos angle) ÷ 2 &nbsp;&nbsp;·&nbsp;&nbsp; ratio = 1 ÷ lit part</p>
-  <p>Full Moon is the open string, 1 : 1. Half Moon is the octave, 2 : 1. Between them the Moon passes the whole tone, the thirds of the Renaissance, the fourth and the fifth of Pythagoras, and toward the new Moon it climbs past an octave and a fifth to two octaves. Each ratio comes twice a month, once as the Moon grows and once as it fades: every month the Moon draws a full monochord, up and back down.</p>
+  <p>This is a convention, and we say so plainly: the lit part is an area on a disk, while a string has only length. We let one stand for the other, as the Pythagoreans let numbers stand between what is seen and what is heard.</p>
+  <p>Full Moon comes nearest the open string, 1 : 1; the open string itself sounds only in a lunar eclipse, when the Sun, the Earth and the Moon stand on one line. Half Moon is the octave, 2 : 1. Between them the Moon passes the whole tone, the thirds of the Renaissance, the fourth and the fifth of Pythagoras, and toward the new Moon it climbs past an octave and a fifth to two octaves. Each ratio comes twice a month, once as the Moon grows and once as it fades: every month the Moon draws a full monochord, up and back down.</p>
+  <h3>The stone in the Moon</h3>
+  <p>The stone’s largest angle, 120°, lights exactly a quarter of the disk: the string sounds 4 : 1, two octaves. Its second face’s 60° lights three quarters: 4 : 3, the fourth. The angles that build the mosaic are among the angles at which the Moon plays pure Pythagorean ratios. They are marked ▲.</p>
+
+  <h3>Silence at the new Moon</h3>
+  <p>As the crescent thins, the ratio climbs without end. Rather than force a note out of a Moon we cannot see, the string rests when less than a fifth of the disk is lit. The dark Moon is a rest in the score: its silence has weight, and the music returns with the first crescent.</p>
+
   <p>Nothing here says the Moon acts on our lives. The geometry is real, the reading is ours: a Pythagorean way of looking, in which number joins what we see with what we hear.</p>
 </div></div>
 
@@ -153,9 +163,14 @@ const tzName=o=>o===0?'UTC':'UTC'+(o>0?'+':'−')+Math.floor(Math.abs(o))+(Math.
   try{const t=localStorage.getItem('tm-tz');if(t&&[...$('tz').options].some(x=>x.value===t))$('tz').value=t;const a=localStorage.getItem('tm-aref');if(a)$('aref').value=a}catch(e){}})();
 const offMs=ms=>{const v=$('tz').value;return v==='local'?-new Date(ms).getTimezoneOffset()*6e4:+v*H};
 const tzLabel=()=>{const v=$('tz').value;return v==='local'?'your time':tzName(+v)};
-const RATIOS=[[1,1,'Full Moon: open string','Open string'],[9,8,'Whole tone','Pythagoras'],[6,5,'Minor third','Renaissance'],[5,4,'Major third','Renaissance'],
-  [4,3,'Fourth','Pythagoras'],[3,2,'Fifth','Pythagoras'],[2,1,'Octave: half Moon','Pythagoras'],[3,1,'Octave and fifth','Pythagoras'],[4,1,'Two octaves','Pythagoras']]
-  .map(([n,d,name,era])=>({n,d,name,era,lab:n+':'+d,A:Math.acos(2*d/n-1)/R}));
+// the stone's angles that land on exact ratios: 120° gives 4:1, 60° (second face) gives 4:3
+const STONE={'4:1':'the stone’s 120° angle','4:3':'the stone’s 60° angle (second face)'};
+const RATIOS=[[1,1,'Full Moon: nearest the open string','Open string'],[9,8,'Whole tone','Pythagoras'],[6,5,'Minor third','Renaissance'],[5,4,'Major third','Renaissance'],
+  [4,3,'Fourth','Pythagoras'],[3,2,'Fifth','Pythagoras'],[8,5,'Minor sixth','Renaissance'],[5,3,'Major sixth','Renaissance'],[2,1,'Octave: half Moon','Pythagoras'],[3,1,'Octave and fifth','Pythagoras'],[4,1,'Two octaves','Pythagoras']]
+  .map(([n,d,name,era])=>({n,d,name,era,lab:n+':'+d,A:Math.acos(2*d/n-1)/R,stone:STONE[n+':'+d]}));
+// below a fifth of the disk lit, the thin crescent fades into the new Moon: the string rests
+const REST={n:5,d:1,name:'Silence: the string rests until the Moon returns',era:'New Moon',lab:'rest',A:Math.acos(2*.2-1)/R,rest:true};
+RATIOS.push(REST);
 
 // ---- astronomy: Earth (JPL mean elements) and the Moon (short Meeus series) ----
 const mod=(x,m)=>((x%m)+m)%m;
@@ -217,12 +232,13 @@ function drawBanner(){const S=state(cur),phi=S.phi,wax=phiAt(cur+H)<phi,lit=(1+M
   $('when').innerHTML=fD(cur)+'<small>'+fT(cur)+' · '+tzLabel()+'</small>';
   $('rAng').textContent=phi.toFixed(1)+'°';
   $('rLit').textContent=(lit*100).toFixed(1)+'%';
-  const cents=r=>1200*Math.log2((1/lit)/(r.n/r.d)),best=RATIOS.reduce((b,r)=>Math.abs(cents(r))<Math.abs(cents(b))?r:b),c=cents(best),hit=Math.abs(c)<6;
-  $('rRatio').textContent=Math.abs(c)<25?best.lab+(hit?'':(c>0?' +':' −')+Math.abs(Math.round(c))+'¢'):'between';
-  $('rRatioBox').className=hit?'hit':'';
+  const cents=r=>1200*Math.log2((1/lit)/(r.n/r.d)),best=RATIOS.filter(r=>!r.rest).reduce((b,r)=>Math.abs(cents(r))<Math.abs(cents(b))?r:b),c=cents(best),hit=Math.abs(c)<6;
+  $('rRatio').textContent=lit<.2005?'rest':Math.abs(c)<25?best.lab+(hit?'':(c>0?' +':' −')+Math.abs(Math.round(c))+'¢')+(hit&&best.stone?' ▲':''):'between';
+  $('rRatio').title=hit&&best.stone?best.stone:'';
+  $('rRatioBox').className=hit||lit<.2005?'hit':'';
   $('rPh').textContent=phi<3?'Full':phi>177?'New':wax?'Waxing':'Waning';
   const dayEv=monthEv.filter(e=>e.t>=selDay&&e.t<selDay+DAY);
-  $('evs').innerHTML=dayEv.map(e=>'<button data-t="'+e.t+'" aria-pressed="'+(e.t===cur)+'">'+fT(e.t)+' · '+e.r.lab+' '+e.r.name.split(':')[0]+(e.wax===null?'':e.wax?' · waxing':' · waning')+'</button>').join('')
+  $('evs').innerHTML=dayEv.map(e=>'<button data-t="'+e.t+'" aria-pressed="'+(e.t===cur)+'">'+fT(e.t)+' · '+(e.r.rest?(e.wax?'the string returns':'the string rests'):e.r.lab+' '+e.r.name.split(':')[0]+(e.wax===null?'':e.wax?' · waxing':' · waning'))+'</button>').join('')
     +(dayEv.length?'':'<span style="font-size:14px;color:var(--muted)">No ratio on this day; showing the sky at '+fT(cur)+'.</span>')}
 
 // ---- month grid ----
@@ -233,13 +249,13 @@ function drawGrid(){monthEv=monthEvents(vy,vm);$('mon').textContent=MON[vm]+' '+
     const ev=out?[]:monthEv.filter(e=>e.t>=t&&e.t<t+DAY),full=ev.some(e=>e.r.n===1);
     h+='<button class="day'+(out?' out':'')+(t===tk?' today':'')+(full?' full':'')+'" data-t="'+t+'" aria-pressed="'+(t===selDay)+'" aria-label="'+fD(t+12*H)+(ev.length?', '+ev.map(e=>e.r.lab).join(', '):'')+'">'
       +'<span class="top"><span class="n">'+k.d+'</span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">'+disk(12,12,10,ph,wax,false)+'</svg></span>'
-      +ev.map(e=>'<span class="pill'+(e.r.n===1?' f':'')+'"><b>'+e.r.lab+'</b> <i>'+fT(e.t)+'</i></span>').join('')+'</button>'}
+      +ev.map(e=>'<span class="pill'+(e.r.n===1?' f':'')+(e.r.rest?' r':'')+'"><b>'+e.r.lab+(e.r.stone?' ▲':'')+'</b> <i>'+fT(e.t)+'</i></span>').join('')+'</button>'}
   $('grid').innerHTML=h}
 function pick(dayT,t){selDay=dayT;const k=kd(dayT+12*H);if(k.m!==vm||k.y!==vy){vy=k.y;vm=k.m}drawGrid();
   const dayEv=monthEv.filter(e=>e.t>=dayT&&e.t<dayT+DAY);cur=t??(dayEv.length?dayEv[0].t:dayT+12*H);drawBanner()}
 
 $('dows').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<div class="dow">'+d+'</div>').join('');
-$('legend').innerHTML=RATIOS.map(r=>'<div><b>'+r.lab+'</b>'+r.name+'<br>'+r.A.toFixed(1)+'° · '+Math.round(100*r.d/r.n)+'% lit · '+r.era+'</div>').join('');
+$('legend').innerHTML=RATIOS.map(r=>'<div><b>'+r.lab+(r.stone?' ▲':'')+'</b>'+r.name+'<br>'+(r.rest?'beyond '+r.A.toFixed(1)+'° · under 20% lit':r.A.toFixed(1)+'° · '+Math.round(100*r.d/r.n)+'% lit · '+r.era)+(r.stone?'<br><span style="color:#e9b949">▲ '+r.stone+'</span>':'')+'</div>').join('');
 $('grid').onclick=e=>{const b=e.target.closest('.day');if(b){pick(+b.dataset.t);if(snd)pluckPair()}};
 $('evs').onclick=e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.t;drawBanner();pluckPair()}};
 $('prevB').onclick=()=>{vm--;if(vm<0){vm=11;vy--}drawGrid()};
@@ -253,7 +269,8 @@ function audio(){if(!ac){try{if(navigator.audioSession)navigator.audioSession.ty
 function pluck(f,t,v){const a=audio(),g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(16000,f*14),t);lp.frequency.exponentialRampToValueAtTime(Math.max(f*1.5,120),t+1.4);
   [[1,'sawtooth',.3],[2.001,'triangle',.12],[1,'sine',.3]].forEach(([m,ty,gn])=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;o.frequency.value=f*m;og.gain.value=gn;o.connect(og);og.connect(lp);o.start(t);o.stop(t+3)});
   lp.connect(g);g.connect(out);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.setTargetAtTime(0,t+.01,.7)}
-function pluckPair(){try{const a=audio();a.resume();const lit=(1+Math.cos(phiAt(cur)*R))/2,f0=(+$('aref').value)*Math.pow(2,-21/12),f1=Math.min(f0/Math.max(lit,.02),4000),t=a.currentTime+.02;
+function pluckPair(){try{const a=audio();a.resume();const lit=(1+Math.cos(phiAt(cur)*R))/2,f0=(+$('aref').value)*Math.pow(2,-21/12),f1=f0/Math.max(lit,.2),t=a.currentTime+.02;
+  if(lit<.2){pluck(f0,t,.3);return}   // new Moon: only the open string, then silence
   pluck(f0,t,.4);pluck(f1,t+.45,.4);pluck(f0,t+1.1,.32);pluck(f1,t+1.1,.32)}catch(e){}}
 $('hearB').onclick=pluckPair;
 
