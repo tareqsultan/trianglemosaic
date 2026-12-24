@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moon</title>
+<meta name="claude:search" content="A monthly Moon calendar that reads the angle at which sunlight reflects off the Moon toward Earth as string ratios. Click a day in the month grid to show that day's Sun–Moon–Earth triangle, the Moon's lit shape and the matching interval in the banner above. Black night-sky look with moon phase icons in every day cell, like a lunar phase calendar crossed with a monochord.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* The app's night-blue palette: moonlight, sun yellow, coral accent, earth blue */
+:root{color-scheme:dark;--bg:#0f1f55;--panel:#132462;--line:rgba(255,255,255,.14);--ink:#eef2ff;--muted:#a8b3d6;--moon:#ECEAE0;--acc:#e0785a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Reem Kufi",sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1060px;margin:0 auto;padding:16px max(3vw,12px) 40px}
+button{font:500 15px "IBM Plex Sans",sans-serif;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.banner{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px 16px}
+.bhead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.when{font:700 clamp(24px,4.6vw,36px)/1.1 "Reem Kufi",sans-serif}
+.when small{display:block;font:400 14px "IBM Plex Sans",sans-serif;color:var(--muted);margin-top:4px}
+.snd{display:flex;gap:8px}
+#infoB{width:44px;padding:0;border-radius:50%;font:700 20px/1 "Reem Kufi",serif}
+#infoP{position:fixed;inset:0;background:rgba(5,10,35,.78);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+#infoP[hidden]{display:none}
+#infoP .card{background:var(--panel);border:1px solid rgba(255,255,255,.2);border-radius:18px;max-width:680px;width:100%;padding:16px 18px 18px;position:relative}
+#infoP h2{font:700 24px/1.2 "Reem Kufi",sans-serif;margin:2px 50px 6px 0}
+#infoP h3{font:600 17px/1.3 "Reem Kufi",sans-serif;color:#e9b949;margin:16px 0 2px}
+#infoP h3 span{font:400 13px "IBM Plex Sans",sans-serif;color:var(--muted);margin-left:6px}
+#infoP p{margin:4px 0;font-size:15px;line-height:1.6}
+#infoP .eq{font-family:"IBM Plex Sans",sans-serif;background:#0d1a4d;border-radius:10px;padding:8px 12px;margin:8px 0}
+#infoX{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;min-height:0;border-radius:50%;font-size:20px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:8px}
+.opts label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.opts select{font:500 14px "IBM Plex Sans",sans-serif;color:var(--ink);background:#16245e;border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:40px;padding:0 8px}
+.snd #hearB{background:var(--acc);border-color:var(--acc);color:#1b0a05}
+#sndB[aria-pressed="false"]{color:var(--muted)}
+#sv{display:block;width:100%;height:auto;margin-top:4px}
+.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.read div{border-top:1px solid var(--line);padding-top:8px;font-size:13px;color:var(--muted)}
+.read b{display:block;color:var(--ink);font:700 clamp(18px,3.4vw,24px)/1.2 "Reem Kufi",sans-serif}
+.read .hit b{color:var(--acc)}
+.evs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.evs button{min-height:36px;font-size:14px}
+.evs button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#1b0a05}
+@media(max-width:560px){.read{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="banner" aria-live="polite">
+  <div class="bhead">
+    <div class="when" id="when"></div>
+    <div class="snd"><button id="hearB">Hear it</button><button id="sndB" aria-pressed="true">Sound on</button><button id="infoB" aria-label="The Moon and the string: history and idea" aria-haspopup="dialog">i</button></div>
+  </div>
+  <div class="opts">
+    <label>Time zone<select id="tz"></select></label>
+    <label>Tuning, A =<select id="aref"><option value="440">440 Hz</option><option value="432">432 Hz</option><option value="415">415 Hz</option></select></label>
+  </div>
+  <svg id="sv" viewBox="0 0 720 340" role="img" aria-label="The Sun, Moon and Earth triangle with the angle at the Moon, and the Moon's lit shape as seen from Earth"></svg>
+  <div class="read">
+    <div>Reflection angle<b id="rAng"></b></div>
+    <div>Lit part<b id="rLit"></b></div>
+    <div id="rRatioBox">String ratio<b id="rRatio"></b></div>
+    <div>Phase<b id="rPh"></b></div>
+  </div>
+  <div class="evs" id="evs"></div>
+</section>
+
+<style>
+.calbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.calbar h1{font-size:clamp(30px,5.5vw,44px)}
+.nav{display:flex;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{font-size:13px;color:var(--muted);text-align:center;padding:2px 0}
+.day{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;min-height:112px;padding:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-weight:400}
+.day.out{opacity:.35}
+.day .top{display:flex;justify-content:space-between;align-items:center}
+.day .n{font:700 17px "Reem Kufi",sans-serif}
+.day.today .n{color:#1b0a05;background:var(--moon);border-radius:999px;padding:0 7px}
+.day[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.day.full{background:#2a3577}
+.pill{display:block;font-size:12px;line-height:1.3;padding:2px 5px;border-radius:6px;background:#1b2c72;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill b{color:var(--acc);font-weight:500}
+.pill.f b{color:var(--moon)}
+@media(max-width:600px){.day{min-height:74px;padding:4px}.day .n{font-size:14px}.pill{font-size:11px;padding:1px 3px}.pill i{display:none}.day svg{width:18px;height:18px}}
+</style>
+<div class="calbar">
+  <h1 id="mon"></h1>
+  <div class="nav"><button id="prevB" aria-label="Previous month">‹ Prev</button><button id="todayB">Today</button><button id="nextB" aria-label="Next month">Next ›</button></div>
+</div>
+<div class="grid" id="dows"></div>
+<div class="grid" id="grid" style="margin-top:6px"></div>
+
+<style>
+h2{font-size:clamp(22px,4vw,28px);margin:30px 0 8px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.legend div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--muted)}
+.legend b{color:var(--acc);font:700 18px "Reem Kufi",sans-serif;margin-right:6px}
+.legend div:first-child b{color:var(--moon)}
+.note{font-size:13px;color:var(--muted);margin-top:16px;max-width:78ch}
+.row{display:flex;gap:8px;margin-top:12px}
+</style>
+<h2>The ratios the Moon plays</h2>
+<p class="note" style="margin-top:0">The lit part of the disk is the sounding part of the string: lit fraction = (1 + cos angle) ÷ 2. Each ratio comes twice a month, once while the Moon waxes and once while it wanes.</p>
+<div class="legend" id="legend"></div>
+<p class="note">Times follow the time zone you choose; the Moon’s shapes happen at the same moment everywhere. Positions come from the JPL mean orbital elements for the Earth and a short lunar series (Meeus), good to about half an hour. The triangle's angle is exact; its sides are squeezed so the Sun fits. A day with no ratio shows the sky at noon. Tapping a day plays the open string (C3, at the tuning you choose), then the note of the lit part, then both together; "Sound on" turns this off. On an iPhone, turn the volume up.</p>
+</div>
+
+<div id="infoP" hidden role="dialog" aria-modal="true" aria-labelledby="infoH"><div class="card">
+  <button id="infoX" aria-label="Close">✕</button>
+  <h2 id="infoH">The Moon and the string</h2>
+  <p>The Moon has no light of its own. What we see is sunlight turned back toward us, and how much of it we see depends on one angle: the angle at the Moon between the Sun and the Earth. This page listens to that angle with a monochord, as the first philosophers listened to the heavens with numbers.</p>
+
+  <h3>Borrowed light <span>Greece, 5th century BCE</span></h3>
+  <p>Parmenides called the Moon a night-shining wanderer with a light not its own. Anaxagoras explained why: the Moon is lit by the Sun, and its phases are the lit half turning toward us and away. The whole page rests on this idea.</p>
+
+  <h3>Pythagoras: the Moon a tone away</h3>
+  <p>Pliny the Elder reports that Pythagoras, speaking in the terms of music, called the distance from the Earth to the Moon a tone, and measured the rest of the sky in tones and half tones from there. The Moon was the first step of the cosmic scale.</p>
+
+  <h3>Aristarchus: the right angle at half Moon <span>Samos, 3rd century BCE</span></h3>
+  <p>Aristarchus saw that when the Moon is exactly half lit, the angle at the Moon between the Sun and the Earth is a right angle. From that triangle he tried to measure how far the Sun is. It is the same triangle drawn on this page, and at half Moon the string sounds 2 : 1, the octave.</p>
+
+  <h3>Ptolemy: the phases as intervals <span>Alexandria, 2nd century CE</span></h3>
+  <p>In the third book of his <i>Harmonics</i> Ptolemy set the angles between heavenly bodies (opposition, the triangle, the square, the hexagon) beside the ratios of music. The Moon’s phases are exactly such angles with the Sun: new Moon when they meet, a quarter at the square, full Moon at the opposition.</p>
+
+  <h3>China: a pitch for every month</h3>
+  <p>In ancient China the twelve pitch pipes, the <i>shi’er lü</i>, were tuned by fifths, the same 3 : 2 step as Pythagoras, and assigned to the twelve months of the year. Court astronomers and musicians followed the turning year as a turning scale.</p>
+
+  <h3>Al-Farabi’s caution <span>Baghdad, 10th century</span></h3>
+  <p>Al-Farabi reminded the believers in the music of the spheres that sound needs bodies striking through air, and that music theory must rest on what the ear hears. The Moon makes no sound. We do not claim it sings; we choose to read its light as a string, and then we listen.</p>
+
+  <h3>What this page does</h3>
+  <p>For every moment it computes the angle at the Moon from the positions of the Sun, the Earth and the Moon. The part of the Moon we see lit is the part of the string that sounds:</p>
+  <p class="eq">lit part = (1 + cos angle) ÷ 2 &nbsp;&nbsp;·&nbsp;&nbsp; ratio = 1 ÷ lit part</p>
+  <p>Full Moon is the open string, 1 : 1. Half Moon is the octave, 2 : 1. Between them the Moon passes the whole tone, the thirds of the Renaissance, the fourth and the fifth of Pythagoras, and toward the new Moon it climbs past an octave and a fifth to two octaves. Each ratio comes twice a month, once as the Moon grows and once as it fades: every month the Moon draws a full monochord, up and back down.</p>
+  <p>Nothing here says the Moon acts on our lives. The geometry is real, the reading is ours: a Pythagorean way of looking, in which number joins what we see with what we hear.</p>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.PI/180,H=36e5,DAY=864e5;
+// time zone: this device's own clock, or a fixed UTC offset (shared with the Sky tab)
+const tzName=o=>o===0?'UTC':'UTC'+(o>0?'+':'−')+Math.floor(Math.abs(o))+(Math.abs(o)%1?':'+String(Math.round(Math.abs(o)%1*60)).padStart(2,'0'):'');
+(()=>{const offs=[];for(let h=-12;h<=14;h++)offs.push(h);[-3.5,3.5,4.5,5.5,5.75,6.5,9.5].forEach(h=>offs.push(h));offs.sort((a,b)=>a-b);
+  const my=-new Date().getTimezoneOffset()/60;
+  $('tz').innerHTML='<option value="local">This device ('+tzName(my)+')</option>'+offs.map(h=>'<option value="'+h+'">'+tzName(h)+'</option>').join('');
+  try{const t=localStorage.getItem('tm-tz');if(t&&[...$('tz').options].some(x=>x.value===t))$('tz').value=t;const a=localStorage.getItem('tm-aref');if(a)$('aref').value=a}catch(e){}})();
+const offMs=ms=>{const v=$('tz').value;return v==='local'?-new Date(ms).getTimezoneOffset()*6e4:+v*H};
+const tzLabel=()=>{const v=$('tz').value;return v==='local'?'your time':tzName(+v)};
+const RATIOS=[[1,1,'Full Moon: open string','Open string'],[9,8,'Whole tone','Pythagoras'],[6,5,'Minor third','Renaissance'],[5,4,'Major third','Renaissance'],
+  [4,3,'Fourth','Pythagoras'],[3,2,'Fifth','Pythagoras'],[2,1,'Octave: half Moon','Pythagoras'],[3,1,'Octave and fifth','Pythagoras'],[4,1,'Two octaves','Pythagoras']]
+  .map(([n,d,name,era])=>({n,d,name,era,lab:n+':'+d,A:Math.acos(2*d/n-1)/R}));
+
+// ---- astronomy: Earth (JPL mean elements) and the Moon (short Meeus series) ----
+const mod=(x,m)=>((x%m)+m)%m;
+function earth(jd){const T=(jd-2451545)/36525,a=1.00000261+5.62e-6*T,e=0.01671123-4.392e-5*T,I=(-1.531e-5-0.01294668*T)*R,
+  L=100.46457166+35999.37244981*T,wb=102.93768193+0.32327364*T,w=wb*R,M=(mod(L-wb+180,360)-180)*R;let E=M+e*Math.sin(M);
+  for(let i=0;i<30;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+  const xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E),cw=Math.cos(w),sw=Math.sin(w),cI=Math.cos(I),sI=Math.sin(I);
+  return [cw*xp-sw*yp,(sw*xp+cw*yp)*cI,(sw*xp+cw*yp)*sI]}
+function moonGeo(jd){const T=(jd-2451545)/36525,Lp=218.3164477+481267.88123421*T,D=(297.8501921+445267.1114034*T)*R,M=(357.5291092+35999.0502909*T)*R,
+  Mp=(134.9633964+477198.8675055*T)*R,F=(93.2720950+483202.0175233*T)*R,s=Math.sin,c=Math.cos;
+  const lon=(Lp+6.288774*s(Mp)+1.274027*s(2*D-Mp)+0.658314*s(2*D)+0.213618*s(2*Mp)-0.185116*s(M)-0.114332*s(2*F)+0.058793*s(2*D-2*Mp)
+    +0.057066*s(2*D-M-Mp)+0.053322*s(2*D+Mp)+0.045758*s(2*D-M)-0.040923*s(M-Mp)-0.034720*s(D)-0.030383*s(M+Mp)-1.3969713*T)*R;
+  const lat=(5.128122*s(F)+0.280602*s(Mp+F)+0.277693*s(Mp-F)+0.173237*s(2*D-F))*R;
+  const km=385000.56-20905.355*c(Mp)-3699.111*c(2*D-Mp)-2955.968*c(2*D)-569.925*c(2*Mp),d=km/149597870.7;
+  return [d*c(lat)*c(lon),d*c(lat)*s(lon),d*s(lat),km]}
+const jdOf=ms=>2440587.5+ms/DAY;
+function state(ms){const jd=jdOf(ms),E=earth(jd),G=moonGeo(jd),M=[E[0]+G[0],E[1]+G[1],E[2]+G[2]];
+  const u=M.map(x=>-x),v=G.slice(0,3).map(x=>-x),dot=u[0]*v[0]+u[1]*v[1]+u[2]*v[2],nu=Math.hypot(...u),nv=Math.hypot(...v);
+  return {phi:Math.acos(Math.max(-1,Math.min(1,dot/(nu*nv))))/R,km:G[3],au:nu}}
+const phiAt=ms=>state(ms).phi;
+
+// ---- events: hourly scan, then halve the interval ----
+function events(t0,t1){const out=[];let p0=phiAt(t0-H),p1=phiAt(t0);
+  for(let t=t0;t<t1;t+=H){const p2=phiAt(t+H);
+    if(p1<=p0&&p1<p2){let b=t,bp=p1;for(let m=-60;m<=60;m+=2){const q=phiAt(t+m*6e4);if(q<bp){bp=q;b=t+m*6e4}}out.push({t:b,r:RATIOS[0],phi:bp,wax:null})}
+    RATIOS.slice(1).forEach(r=>{if((p1-r.A)*(p2-r.A)<=0&&p1!==p2){let lo=t,hi=t+H;for(let i=0;i<20;i++){const mid=(lo+hi)/2;if((phiAt(lo)-r.A)*(phiAt(mid)-r.A)<=0)hi=mid;else lo=mid}
+      out.push({t:lo,r,phi:r.A,wax:p2<p1})}});
+    p0=p1;p1=p2}
+  return out.filter(e=>e.t>=t0&&e.t<t1).sort((a,b)=>a.t-b.t)}
+
+// ---- calendar helpers in the chosen time zone ----
+const kd=ms=>{const d=new Date(ms+offMs(ms));return {y:d.getUTCFullYear(),m:d.getUTCMonth(),d:d.getUTCDate(),w:d.getUTCDay()}};
+const kStart=(y,m,d)=>{const g=Date.UTC(y,m,d);return g-offMs(g-offMs(g))};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fT=ms=>{const d=new Date(ms+offMs(ms));return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+const fD=ms=>{const k=kd(ms);return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][k.w]+', '+k.d+' '+MON[k.m]+' '+k.y};
+
+let now=Date.now(),nk=kd(now);
+let vy=nk.y,vm=nk.m,selDay=kStart(nk.y,nk.m,nk.d),cur=now,evCache={},monthEv=[];
+
+// ---- drawing ----
+function disk(cx,cy,r,phi,wax,stroke){const rx=r*Math.abs(Math.cos(phi*R)),s1=wax?1:0,s2=wax?(phi<90?1:0):(phi<90?0:1);
+  return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#0a1440"'+(stroke?' stroke="rgba(255,255,255,.3)" stroke-width="1.5"':'')+'/>'+
+    '<path d="M'+cx+','+(cy-r)+' A'+r+','+r+' 0 0 '+s1+' '+cx+','+(cy+r)+' A'+rx.toFixed(2)+','+r+' 0 0 '+s2+' '+cx+','+(cy-r)+' Z" fill="#ECEAE0"/>'}
+function drawBanner(){const S=state(cur),phi=S.phi,wax=phiAt(cur+H)<phi,lit=(1+Math.cos(phi*R))/2;
+  const Mo=[290,215],Su=[50,215],Ea=[Mo[0]-145*Math.cos(phi*R),Mo[1]-145*Math.sin(phi*R)];
+  const x2=Mo[0]-36*Math.cos(phi*R),y2=Mo[1]-36*Math.sin(phi*R),mid=(180-phi/2)*R,lx=Mo[0]+62*Math.cos(mid),ly=Mo[1]-62*Math.sin(mid)+6;
+  let s='<polygon points="'+[Mo,Su,Ea].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')+'" fill="#e9b949" fill-opacity=".22" stroke="#c8c8c8" stroke-width="2" stroke-linejoin="round"/>';
+  s+='<path d="M'+(Mo[0]-36)+','+Mo[1]+' A36,36 0 0 1 '+x2.toFixed(1)+','+y2.toFixed(1)+'" fill="none" stroke="#e0785a" stroke-width="3"/>';
+  s+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" fill="#e0785a" font-size="17" font-weight="700" text-anchor="middle">'+phi.toFixed(1)+'°</text>';
+  s+='<circle cx="'+Su[0]+'" cy="'+Su[1]+'" r="17" fill="#f5b400"/><text x="'+Su[0]+'" y="'+(Su[1]+42)+'" fill="#eef2ff" font-size="16" font-weight="700" text-anchor="middle">Sun</text>';
+  s+='<circle cx="'+Mo[0]+'" cy="'+Mo[1]+'" r="9" fill="#c8cdd0"/><text x="'+Mo[0]+'" y="'+(Mo[1]+34)+'" fill="#eef2ff" font-size="16" font-weight="700" text-anchor="middle">Moon</text>';
+  const ey=Ea[1]<Mo[1]-20?Ea[1]-18:Ea[1]+32;
+  s+='<circle cx="'+Ea[0].toFixed(1)+'" cy="'+Ea[1].toFixed(1)+'" r="10" fill="#2e86de"/><text x="'+Ea[0].toFixed(1)+'" y="'+ey.toFixed(1)+'" fill="#eef2ff" font-size="16" font-weight="700" text-anchor="middle">Earth</text>';
+  s+='<text x="170" y="'+(Su[1]+70)+'" fill="#a8b3d6" font-size="13" text-anchor="middle">Sun–Moon '+S.au.toFixed(3)+' AU · Earth–Moon '+Math.round(S.km).toLocaleString('en')+' km</text>';
+  s+=disk(585,165,118,phi,wax,true);
+  s+='<text x="585" y="320" fill="#a8b3d6" font-size="14" text-anchor="middle">The Moon from Earth · '+Math.round(lit*100)+'% lit</text>';
+  $('sv').innerHTML=s;
+  $('when').innerHTML=fD(cur)+'<small>'+fT(cur)+' · '+tzLabel()+'</small>';
+  $('rAng').textContent=phi.toFixed(1)+'°';
+  $('rLit').textContent=(lit*100).toFixed(1)+'%';
+  const cents=r=>1200*Math.log2((1/lit)/(r.n/r.d)),best=RATIOS.reduce((b,r)=>Math.abs(cents(r))<Math.abs(cents(b))?r:b),c=cents(best),hit=Math.abs(c)<6;
+  $('rRatio').textContent=Math.abs(c)<25?best.lab+(hit?'':(c>0?' +':' −')+Math.abs(Math.round(c))+'¢'):'between';
+  $('rRatioBox').className=hit?'hit':'';
+  $('rPh').textContent=phi<3?'Full':phi>177?'New':wax?'Waxing':'Waning';
+  const dayEv=monthEv.filter(e=>e.t>=selDay&&e.t<selDay+DAY);
+  $('evs').innerHTML=dayEv.map(e=>'<button data-t="'+e.t+'" aria-pressed="'+(e.t===cur)+'">'+fT(e.t)+' · '+e.r.lab+' '+e.r.name.split(':')[0]+(e.wax===null?'':e.wax?' · waxing':' · waning')+'</button>').join('')
+    +(dayEv.length?'':'<span style="font-size:14px;color:var(--muted)">No ratio on this day; showing the sky at '+fT(cur)+'.</span>')}
+
+// ---- month grid ----
+function monthEvents(y,m){const k=y+'-'+m;if(!evCache[k])evCache[k]=events(kStart(y,m,1),kStart(y,m+1,1));return evCache[k]}
+function drawGrid(){monthEv=monthEvents(vy,vm);$('mon').textContent=MON[vm]+' '+vy;
+  const first=kStart(vy,vm,1),lead=kd(first).w,days=new Date(Date.UTC(vy,vm+1,0)).getUTCDate(),cells=Math.ceil((lead+days)/7)*7,tk=kStart(nk.y,nk.m,nk.d);
+  let h='';for(let i=0;i<cells;i++){const t=first+(i-lead)*DAY,k=kd(t),out=k.m!==vm,ph=phiAt(t+20*H),wax=phiAt(t+21*H)<ph;
+    const ev=out?[]:monthEv.filter(e=>e.t>=t&&e.t<t+DAY),full=ev.some(e=>e.r.n===1);
+    h+='<button class="day'+(out?' out':'')+(t===tk?' today':'')+(full?' full':'')+'" data-t="'+t+'" aria-pressed="'+(t===selDay)+'" aria-label="'+fD(t+12*H)+(ev.length?', '+ev.map(e=>e.r.lab).join(', '):'')+'">'
+      +'<span class="top"><span class="n">'+k.d+'</span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">'+disk(12,12,10,ph,wax,false)+'</svg></span>'
+      +ev.map(e=>'<span class="pill'+(e.r.n===1?' f':'')+'"><b>'+e.r.lab+'</b> <i>'+fT(e.t)+'</i></span>').join('')+'</button>'}
+  $('grid').innerHTML=h}
+function pick(dayT,t){selDay=dayT;const k=kd(dayT+12*H);if(k.m!==vm||k.y!==vy){vy=k.y;vm=k.m}drawGrid();
+  const dayEv=monthEv.filter(e=>e.t>=dayT&&e.t<dayT+DAY);cur=t??(dayEv.length?dayEv[0].t:dayT+12*H);drawBanner()}
+
+$('dows').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<div class="dow">'+d+'</div>').join('');
+$('legend').innerHTML=RATIOS.map(r=>'<div><b>'+r.lab+'</b>'+r.name+'<br>'+r.A.toFixed(1)+'° · '+Math.round(100*r.d/r.n)+'% lit · '+r.era+'</div>').join('');
+$('grid').onclick=e=>{const b=e.target.closest('.day');if(b){pick(+b.dataset.t);if(snd)pluckPair()}};
+$('evs').onclick=e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.t;drawBanner();pluckPair()}};
+$('prevB').onclick=()=>{vm--;if(vm<0){vm=11;vy--}drawGrid()};
+$('nextB').onclick=()=>{vm++;if(vm>11){vm=0;vy++}drawGrid()};
+$('todayB').onclick=()=>{vy=nk.y;vm=nk.m;pick(kStart(nk.y,nk.m,nk.d),Date.now())};
+
+// ---- sound: open string, then the lit part ----
+let ac=null,out,snd=true;
+$('sndB').onclick=()=>{snd=!snd;$('sndB').setAttribute('aria-pressed',snd);$('sndB').textContent=snd?'Sound on':'Sound off';if(snd)pluckPair()};
+function audio(){if(!ac){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}ac=new (window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();c.connect(ac.destination);out=ac.createGain();out.gain.value=.5;out.connect(c)}return ac}
+function pluck(f,t,v){const a=audio(),g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(16000,f*14),t);lp.frequency.exponentialRampToValueAtTime(Math.max(f*1.5,120),t+1.4);
+  [[1,'sawtooth',.3],[2.001,'triangle',.12],[1,'sine',.3]].forEach(([m,ty,gn])=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;o.frequency.value=f*m;og.gain.value=gn;o.connect(og);og.connect(lp);o.start(t);o.stop(t+3)});
+  lp.connect(g);g.connect(out);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.setTargetAtTime(0,t+.01,.7)}
+function pluckPair(){try{const a=audio();a.resume();const lit=(1+Math.cos(phiAt(cur)*R))/2,f0=(+$('aref').value)*Math.pow(2,-21/12),f1=Math.min(f0/Math.max(lit,.02),4000),t=a.currentTime+.02;
+  pluck(f0,t,.4);pluck(f1,t+.45,.4);pluck(f0,t+1.1,.32);pluck(f1,t+1.1,.32)}catch(e){}}
+$('hearB').onclick=pluckPair;
+
+$('tz').onchange=()=>{try{localStorage.setItem('tm-tz',$('tz').value)}catch(e){}evCache={};now=Date.now();nk=kd(now);const k=kd(cur);selDay=kStart(k.y,k.m,k.d);vy=k.y;vm=k.m;drawGrid();drawBanner()};
+$('aref').onchange=()=>{try{localStorage.setItem('tm-aref',$('aref').value)}catch(e){}if(snd)pluckPair()};
+const info=on=>{$('infoP').hidden=!on;if(on)$('infoX').focus();else $('infoB').focus()};
+$('infoB').onclick=()=>info(true);$('infoX').onclick=()=>info(false);
+$('infoP').onclick=e=>{if(e.target.id==='infoP')info(false)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('infoP').hidden)info(false)});
+drawGrid();cur=now;drawBanner();
+}
+</script>
+</body>
+</html>
