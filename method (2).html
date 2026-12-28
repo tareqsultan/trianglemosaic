@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triangle Mosaic · The method among the schools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1f55;--card:#132462;--ink:#eef2ff;--mute:#a8b3d6;--gold:#e9b949;--teal:#12b3a8;--rose:#e0785a;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+body.en{direction:ltr}
+body.en [data-l=ar],body:not(.en) [data-l=en]{display:none!important}
+main{max-width:820px;margin:auto;padding:22px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:700 clamp(24px,5vw,32px)/1.15 "Reem Kufi",sans-serif;line-height:1.35;margin:.4em 0;color:var(--gold)}
+h2{font:700 1.25em/1.3 "Reem Kufi",sans-serif;color:var(--gold);margin:1.8em 0 .5em;border-bottom:1px solid var(--line);padding-bottom:.3em}
+h3{font:600 1.05em/1.3 "Reem Kufi",sans-serif;margin:0 0 .3em;color:var(--teal)}
+.sub{color:var(--mute);margin-top:0}
+button{background:rgba(255,255,255,.07);color:var(--ink);border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:40px;padding:0 12px;font:500 15px "IBM Plex Sans",sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:var(--teal);color:#04211f;border-color:var(--teal)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.school{display:grid;gap:4px}
+.school .who{color:var(--mute);font-size:.88em}
+.take,.diff{font-size:.95em}
+.take b{color:var(--teal)}.diff b{color:var(--rose)}
+.circles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.circles figure{margin:0;text-align:center}
+.circles figcaption{font-size:.9em;color:var(--mute)}
+.ang{font-size:1.05em;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+svg{direction:ltr}svg text{font-family:system-ui,sans-serif;unicode-bidi:isolate}
+table{border-collapse:collapse;width:100%;font-size:.92em}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:start}
+th{color:var(--mute);font-weight:normal}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+ol.refs{font-size:.85em;color:var(--mute);direction:ltr;text-align:left;padding-left:1.3em}
+.note{border-inline-start:3px solid var(--gold);padding-inline-start:12px;color:var(--mute)}
+@media(max-width:560px){.circles{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="en">
+<main>
+<header>
+  <span style="color:var(--mute);font-size:.85em">Triangle Mosaic</span>
+</header>
+
+
+<h1 data-l="en">The Triangle Mosaic method among the schools of musical geometry</h1>
+
+<p class="sub" data-l="en">A short page: what the method takes from published research, and what choosing the circle of fifths adds.</p>
+
+
+<h2 data-l="en">1. The question</h2>
+
+<p data-l="en">Most research asks: how does one chord move to the next with the least motion of the voices? This method asks something else: <b>what shape is a chord?</b> And if a chord has a shape, can we hold it and build with it? That is why the work led to a stone, a mosaic, folding and building, not to voice leading.</p>
+
+
+<h2 data-l="en">2. Two circles, two shapes for one chord</h2>
+
+<p data-l="en">Put the twelve notes on a circle and join the notes of a chord: you get a triangle. Each of its angles equals <b>15° × the number of steps</b> in the opposite arc (an inscribed angle is half its arc, and one step is 30°). Pick a chord and compare:</p>
+<div class="chips" id="chips"></div>
+<div class="circles">
+  <figure><svg id="sC" viewBox="0 0 240 240"></svg>
+    <figcaption><span data-l="en">Chromatic circle (semitones)</span><br><span class="ang ltr" id="aC"></span></figcaption></figure>
+  <figure><svg id="sF" viewBox="0 0 240 240"></svg>
+    <figcaption><span data-l="en">Circle of fifths</span><br><span class="ang ltr" id="aF"></span></figcaption></figure>
+</div>
+
+<p data-l="en">The circles are linked by one operation: multiply each note number by 7 (the fifth) and reduce modulo 12. Nothing is lost, but <b>the shapes trade places</b>. The major triad, an ordinary 60°·45°·75° triangle on the chromatic circle, becomes <b>15°·45°·120°</b> on the circle of fifths: the stone's triangle. The crowded cluster C·C♯·D becomes a wide triangle. The circle of fifths gathers consonance into compact shapes and spreads dissonance apart.</p>
+
+<div class="card">
+
+<h3 data-l="en">Twelve shapes, twelve classes</h3>
+
+<p data-l="en" style="margin:0">How many different triangles can be drawn between twelve points? As many as the ways of splitting 12 steps into three arcs: <b>exactly 12 shapes</b>. These are the twelve trichord classes of Allen Forte's set theory (3-1 to 3-12). The app's triangles are not an arbitrary choice; they are the complete list.</p>
+</div>
+
+
+<h2 data-l="en">3. The schools, and where the method stands</h2>
+<div id="schools"></div>
+
+
+<h2 data-l="en">4. What the method adds</h2>
+
+<div class="card" data-l="en"><h3>The source</h3><p style="margin:0">The first inspiration for this work is a small book: <i>Harmonograph</i> by Anthony Ashton (Wooden Books, 2003). In it, two pendulums swing in a musical ratio, 3:2 or 4:3, and a pen draws each interval's own figure. The book turns a ratio into <b>motion that draws a curve</b>; this method turns a chord into <b>an angle built as a stone</b>. The idea is the same in both: a musical ratio has a shape.</p><p style="margin:.6em 0 0"><a href="lissajous.html" style="color:var(--gold)">▶ Try the tuning-fork experiment yourself</a></p></div>
+
+<ul data-l="en">
+<li><b>Angle instead of distance:</b> a chord is read from its triangle's angles (15° × steps), so each chord gets a geometric character you can see and measure with a protractor.</li>
+<li><b>The circle of fifths as the ground:</b> the diatonic scale is one unbroken arc of seven points, the pentatonic an arc of five, and familiar chords compact shapes.</li>
+<li><b>The shape becomes a body:</b> the 120°·45°·15° triangle became a stone with two faces and a 72° fold, giving flat mosaics, 3D building and paper nets. I know of no published school that turns a chord into a piece you assemble by hand like this.</li>
+<li><b>One thread for string and sky:</b> string ratios, planetary angles and lunar phases are all read with the same tool: an arc on a circle, and an angle that gives a ratio or a chord.</li>
+<li><b>Learning by slow building:</b> the explorer is not handed the shape but assembles it stone by stone, in the spirit of Froebel.</li>
+</ul>
+
+
+<h2 data-l="en">5. Honest limits</h2>
+
+<div class="note" data-l="en">
+<p>Drawing chords as polygons inside a circle is old (set-theory textbooks, "clock" diagrams). What is new here is reading the angles on the circle of fifths, and moving to a body and to building. I cannot be sure no one has published something close; that needs a search of the specialist journals.</p>
+<p>The stone's second face (60°·20°·100°) is not one of the twelve-point triangles; it comes from the geometry of the fold, not from the notes. And linking a triangle's shape to how a chord feels is a useful teaching observation, not a law of physics.</p>
+</div>
+
+
+<h2 data-l="en">References</h2>
+<ol class="refs">
+<li>L. Euler, <i>Tentamen novae theoriae musicae</i>, 1739 (the first Tonnetz).</li>
+<li>A. Forte, <i>The Structure of Atonal Music</i>, Yale UP, 1973.</li>
+<li>G. Balzano, "The group-theoretic description of 12-fold and microtonal pitch systems", <i>Computer Music Journal</i> 4(4), 1980, 66–84.</li>
+<li>J. Clough &amp; G. Myerson, "Musical scales and the generalized circle of fifths", <i>Amer. Math. Monthly</i> 93(9), 1986.</li>
+<li>D. Lewin, <i>Generalized Musical Intervals and Transformations</i>, Yale UP, 1987.</li>
+<li>J. Clough &amp; J. Douthett, "Maximally even sets", <i>Journal of Music Theory</i> 35, 1991.</li>
+<li>R. Cohn, "Introduction to Neo-Riemannian Theory", <i>Journal of Music Theory</i> 42, 1998.</li>
+<li>E. Chew, <i>Towards a Mathematical Model of Tonality</i> (the Spiral Array), PhD, MIT, 2000.</li>
+<li>G. Mazzola, <i>The Topos of Music</i>, Birkhäuser, 2002.</li>
+<li>A. Ashton, <i>Harmonograph: A Visual Guide to the Mathematics of Music</i>, Wooden Books, 2003 (the first inspiration).</li>
+<li>G. Toussaint, "The Euclidean algorithm generates traditional musical rhythms", Bridges, 2005.</li>
+<li>D. Tymoczko, "The Geometry of Musical Chords", <i>Science</i> 313, 2006; C. Callender, I. Quinn &amp; D. Tymoczko, "Generalized Voice-Leading Spaces", <i>Science</i> 320, 2008; D. Tymoczko, <i>A Geometry of Music</i>, OUP, 2011.</li>
+<li>E. Amiot, <i>Music Through Fourier Space</i>, Springer, 2016.</li>
+</ol>
+</main>
+
+<script>
+const NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const CH=[
+ ['Major',[0,4,7]],['Minor',[0,3,7]],['sus4',[0,5,7]],
+ ['Diminished',[0,3,6]],['Augmented',[0,4,8]],['Cluster',[0,1,2]]];
+let cur=0;
+function draw(id,aid,map){
+  const s=document.getElementById(id),pos=CH[cur][1].map(map).sort((a,b)=>a-b);
+  const P=k=>{const t=(k*30-90)*Math.PI/180;return[120+92*Math.cos(t),120+92*Math.sin(t)]};
+  let h='<circle cx="120" cy="120" r="92" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>';
+  for(let k=0;k<12;k++){const[x,y]=P(k),n=(id==='sC'?k:(k*7)%12),on=pos.includes(k);
+    const[lx,ly]=(()=>{const t=(k*30-90)*Math.PI/180;return[120+110*Math.cos(t),120+110*Math.sin(t)]})();
+    h+=`<circle cx="${x}" cy="${y}" r="${on?6:3}" fill="${on?'#e9b949':'#6e8ceb'}"/><text x="${lx}" y="${ly+4}" font-size="11" text-anchor="middle" fill="${on?'#eef2ff':'#a8b3d6'}">${NAMES[n]}</text>`}
+  const pts=pos.map(P);
+  h='<polygon points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="rgba(18,179,168,.2)" stroke="#12b3a8" stroke-width="2"/>'+h;
+  s.innerHTML=h;
+  const arcs=[pos[1]-pos[0],pos[2]-pos[1],12-pos[2]+pos[0]];
+  document.getElementById(aid).textContent=arcs.map(a=>a*15).sort((a,b)=>b-a).map(a=>a+'°').join(' · ');
+}
+function render(){
+  draw('sC','aC',n=>n); draw('sF','aF',n=>(n*7)%12);
+  [...document.querySelectorAll('#chips button')].forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));
+}
+const chips=document.getElementById('chips');
+CH.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];b.onclick=()=>{cur=i;render()};chips.appendChild(b)});
+
+const SCH=[
+ {n:'Tonnetz · neo-Riemannian',w:'Euler 1739 · Riemann · Cohn 1998',
+  en:['A flat lattice of triangles: each is a major or minor triad, and stepping to a neighbour changes one note.','The idea that a chord is a triangle, and that neighbours share an edge.','There, the triangle is a cell in a grid and all cells look alike. Here it sits in the circle, and its shape changes with the chord.']},
+ {n:'Pitch-class set theory',w:'Forte 1973',
+  en:['Sorting every set of notes into classes, regardless of transposition and inversion.','The list of twelve trichord classes, which are the twelve triangle shapes.','Forte orders the classes on the chromatic circle, by numbers. Here they are seen on the circle of fifths and read by angles.']},
+ {n:'Group theory of pitch',w:'Balzano 1980',
+  en:['Showed that the twelve-note circle can be ordered in equivalent ways, that multiplying by 7 turns the chromatic circle into the circle of fifths, and asked why the diatonic scale is special.','The mathematical warrant for building on the circle of fifths: no structure is lost.','Balzano stays with algebra and perception. The method here goes to shape and body.']},
+ {n:'Maximal evenness',w:'Clough & Myerson 1986 · Clough & Douthett 1991',
+  en:['The best-known scales (diatonic, pentatonic) spread their points as evenly as possible, and appear as unbroken arcs on the circle of fifths.','Why the diatonic and pentatonic show up as clean arcs in the app.','Their subject is scales. Here the subject is the chord-triangle inside the scale.']},
+ {n:'Transformational theory',w:'Lewin 1987',
+  en:['Studies music as motions (transformations) between objects, not the objects alone.','Folding and flipping in the app are transformations in this sense: the stone and its mirror, flipping the start of a join.','Lewin transforms notes. Here stones transform in space.']},
+ {n:'Spiral Array',w:'Chew 2000',
+  en:['Coils the circle of fifths into a 3D helix, so chords become triangles and keys become centres of gravity.','The nearest relative of the method: built on fifths, chords as triangles, a 3D space.','The helix is a computing tool for key analysis. Here the triangle is built and touched.']},
+ {n:'Geometry of voice leading',w:'Tymoczko 2006 · Callender, Quinn & Tymoczko 2008',
+  en:['All chords are points in a many-dimensional space (an orbifold), and distance measures how far the voices move.','The broad idea: a chord has a shape, and music is motion in a geometric space.','A different question: he measures moves between chords; this method reads the shape of a single chord.']},
+ {n:'Euclidean rhythms',w:'Toussaint 2005',
+  en:['Traditional rhythms around the world spread their beats on a circle as evenly as possible.','The circle serves rhythm as well as pitch.','An open door for the method: rhythms read as arcs and polygons on the same circle.']},
+ {n:'Fourier analysis of chords',w:'Quinn · Amiot 2016',
+  en:['Breaks any set of notes into periodic "colours"; one coefficient measures how close the set lies on the circle of fifths.','A numerical measure of what the method shows by eye: a chord’s compactness on the circle of fifths.','It measures with numbers. Here the shape is seen and assembled.']}
+];
+const box=document.getElementById('schools');
+SCH.forEach(s=>{const d=document.createElement('div');d.className='card school';
+ d.innerHTML=`<h3 class="ltr">${s.n}</h3><div class="who ltr">${s.w}</div>
+ <div data-l="en">${s.en[0]}</div>
+ <div class="take" data-l="en"><b>What the method takes:</b> ${s.en[1]}</div>
+ <div class="diff" data-l="en"><b>The difference:</b> ${s.en[2]}</div>`;
+ box.appendChild(d)});
+
+render();
+</script>
+</body>
+</html>
