@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triangle Mosaic · Lissajous figures</title>
+<style>
+:root{--bg:#14161c;--card:#1d2029;--ink:#e9e6dd;--mute:#a6a293;--gold:#d9b26a;--teal:#6fc2b4;--rose:#d98a7a;--line:#343846}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif}
+body.en{direction:ltr;font-family:Georgia,"Times New Roman",serif}
+body.en [data-l=ar],body:not(.en) [data-l=en]{display:none!important}
+main{max-width:760px;margin:auto;padding:18px 16px 50px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+a{color:var(--teal)}
+h1{font-size:1.45em;color:var(--gold);margin:.4em 0 .1em}
+.sub{color:var(--mute);margin:0 0 10px}
+button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font:inherit;font-size:.88em;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);color:#14161c;border-color:var(--gold)}
+.stage{max-width:560px;margin:10px auto;background:#efe9da;border-radius:10px;padding:6px;box-shadow:0 2px 14px #0008}
+#lab{display:block;width:100%;aspect-ratio:400/320}
+.ratio{text-align:center;font-size:1.25em;color:var(--gold);direction:ltr;margin:4px 0}
+.ratio small{color:var(--mute);font-size:.7em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.row label{color:var(--mute);font-size:.9em}
+input[type=range]{width:180px;accent-color:var(--gold)}
+input[type=number]{width:56px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px;font:inherit;text-align:center}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:520px;margin:6px auto;direction:ltr}
+.strip canvas{width:100%;aspect-ratio:1;background:#07080b;border-radius:6px;border:1px solid var(--line);cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 15px;margin:14px 0;font-size:.95em}
+.card b{color:var(--teal)}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a href="method.html" id="back"><span data-l="ar">→ العودة إلى صفحة المنهج</span><span data-l="en">← Back to the method page</span></a>
+  <div><button id="bAr" aria-pressed="true">عربي</button> <button id="bEn" aria-pressed="false">English</button></div>
+</header>
+
+<h1 data-l="ar">أشكال ليساجو: الصوت يصير شكلاً</h1>
+<h1 data-l="en">Lissajous figures: sound made shape</h1>
+<p class="sub" data-l="ar">شوكتان رنانتان متعامدتان: واحدة تحرك الضوء أفقياً، والأخرى عمودياً. اختر النسبة بينهما وشاهد الشكل واسمعه.</p>
+<p class="sub" data-l="en">Two tuning forks at right angles: one moves the light sideways, the other up and down. Choose the ratio between them, then watch the figure and hear it.</p>
+
+<div class="stage"><canvas id="lab"></canvas></div>
+<div class="ratio" id="rat"></div>
+
+<div class="chips" id="chips"></div>
+<div class="row">
+  <label data-l="ar">الشوكة الأفقية</label><label data-l="en">Sideways fork</label>
+  <input type="number" id="nP" min="1" max="16" value="2">
+  <span>:</span>
+  <input type="number" id="nQ" min="1" max="16" value="1">
+  <label data-l="ar">الشوكة العمودية</label><label data-l="en">Up-down fork</label>
+</div>
+<div class="row">
+  <button id="bPlay" aria-pressed="false"><span data-l="ar">▶ اضرب الشوكتين</span><span data-l="en">▶ Strike the forks</span></button>
+  <button id="bMode" aria-pressed="false"><span data-l="ar">وضع الهارمونوغراف</span><span data-l="en">Harmonograph mode</span></button>
+</div>
+<div class="row">
+  <label for="rD"><span data-l="ar">انحراف الضبط</span><span data-l="en">Out of tune by</span></label>
+  <input type="range" id="rD" min="0" max="2" step="0.05" value="0.25">
+  <span class="ltr" id="vD"></span>
+</div>
+<div class="row">
+  <label for="rPh"><span data-l="ar">الطور</span><span data-l="en">Phase</span></label>
+  <input type="range" id="rPh" min="0" max="360" step="1" value="0">
+  <span class="ltr" id="vPh"></span>
+</div>
+
+<p class="sub" style="text-align:center" data-l="ar">أطوار النسبة نفسها، كما في صفحة الكتاب (اضغط واحداً):</p>
+<p class="sub" style="text-align:center" data-l="en">Phases of the same ratio, as on the book's page (tap one):</p>
+<div class="strip" id="strip"></div>
+
+<div class="card" data-l="ar">
+<p style="margin-top:0"><b>ماذا ترى؟</b> في منتصف القرن التاسع عشر ثبّت الفرنسي جول ليساجو مرآة صغيرة على شوكة رنانة، ووجّه إليها شعاع ضوء، ثم أضاف شوكة ثانية متعامدة. حين تكون الترددات بنسبة بسيطة يرسم الضوء شكلاً مغلقاً هادئاً. الأوكتاف <span class="ltr">2:1</span> يرسم رقم ثمانية، والخامسة <span class="ltr">3:2</span> شكلاً أغنى قليلاً. وكلما كبرت الأرقام ازدحم الشكل.</p>
+<p><b>لماذا يدور الشكل؟</b> لا تُضبط شوكتان حقيقيتان ضبطاً تاماً أبداً. الفرق الصغير يجعل الشكل يمر في أطواره ببطء، وهي الأشكال المتتالية في صفوف الكتاب. وسرعة الدوران هي نفسها سرعة «الضربات» التي تسمعها، فاجعل الانحراف صفراً يثبت الشكل ويصفو الصوت.</p>
+<p style="margin-bottom:0"><b>الهارمونوغراف:</b> البروفيسور بلاكبيرن استبدل البندول بالشوكة، والبندول يهدأ رويداً، فيرسم القلم الشكل وهو ينكمش نحو المركز. هذه هي الرسوم التي يقوم عليها كتاب آشتون.</p>
+</div>
+<div class="card" data-l="en">
+<p style="margin-top:0"><b>What are you seeing?</b> In the mid-nineteenth century the Frenchman Jules Lissajous fixed a small mirror to a tuning fork, aimed a light beam at it, then added a second fork at right angles. When the frequencies stand in a simple ratio, the light draws a calm closed figure. The octave <span class="ltr">2:1</span> draws a figure eight, the fifth <span class="ltr">3:2</span> something a little richer. The bigger the numbers, the busier the figure.</p>
+<p><b>Why does the figure turn?</b> Two real forks are never perfectly in tune. The small difference walks the figure slowly through its phases, which are the figures in the book's rows. It turns exactly as fast as the "beats" you hear: set the detuning to zero and the figure stands still while the sound clears.</p>
+<p style="margin-bottom:0"><b>The harmonograph:</b> Professor Blackburn replaced the fork with a pendulum. A pendulum slowly dies away, so the pen draws the figure as it shrinks toward the centre. These are the drawings Ashton's book is built on.</p>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const IV=[[1,1,'Unison','الوحدة'],[2,1,'Octave','الأوكتاف'],[3,2,'Fifth','الخامسة'],[4,3,'Fourth','الرابعة'],
+ [5,4,'Major third','الثالثة الكبيرة'],[6,5,'Minor third','الثالثة الصغيرة'],[5,3,'Major sixth','السادسة الكبيرة'],
+ [8,5,'Minor sixth','السادسة الصغيرة'],[9,8,'Whole tone','التون الكامل'],[3,1,'Twelfth','الثانية عشرة']];
+let P=2,Q=1,phase=0,drift=.25,harm=false,playing=false,last=performance.now(),tFork=0;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const isEn=()=>document.body.classList.contains('en');
+
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;
+ if(c.width!==Math.round(r.width*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}return c.getContext('2d')}
+
+function path(ctx,cx,cy,R,ph,harmonic){
+ const g=gcd(P,Q),p=P/g,q=Q/g;ctx.beginPath();
+ if(!harmonic){const N=Math.max(400,160*(p+q));
+  for(let i=0;i<=N;i++){const t=i/N*2*Math.PI;const x=cx+R*Math.sin(p*t+ph),y=cy-R*Math.sin(q*t);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}}
+ else{const N=6000,T=2*Math.PI*36,e=0.003;
+  for(let i=0;i<=N;i++){const t=i/N*T,k=Math.exp(-0.012*t);
+   const x=cx+R*k*Math.sin(p*t*(1+e)+ph),y=cy-R*k*Math.exp(-0.004*t)*Math.sin(q*t);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}}
+}
+function figure(ctx,W,H,ph,lw,harmonic){ctx.fillStyle='#0d0d0d';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#f3efe2';ctx.lineWidth=lw;ctx.lineJoin='round';path(ctx,W/2,H/2,W*.42,ph,harmonic);ctx.stroke()}
+
+/* the laboratory, drawn like the book's engraving */
+const INK='#1d1a16';
+function hatch(ctx,x,y,w,h,step,vert){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.lineWidth=.6;ctx.strokeStyle=INK;ctx.beginPath();
+ if(vert)for(let i=x;i<x+w;i+=step){ctx.moveTo(i,y);ctx.lineTo(i+(Math.sin(i*7)*1.2),y+h)}
+ else for(let i=y;i<y+h;i+=step){ctx.moveTo(x,i);ctx.lineTo(x+w,i+(Math.sin(i*5)*.8))}ctx.stroke();ctx.restore()}
+function box(ctx,x,y,w,h,step,vert){ctx.fillStyle='#d8cfb9';ctx.fillRect(x,y,w,h);hatch(ctx,x,y,w,h,step,vert);ctx.lineWidth=1.2;ctx.strokeStyle=INK;ctx.strokeRect(x,y,w,h)}
+function lab(){
+ const c=$('lab'),ctx=fit(c),k=c.width/400;ctx.setTransform(k,0,0,k,0,0);
+ ctx.fillStyle='#efe9da';ctx.fillRect(0,0,400,320);ctx.lineCap='round';ctx.lineJoin='round';
+ const g=gcd(P,Q),p=P/g,q=Q/g,amp=playing?1.6:.25;
+ const v1=amp*Math.sin(tFork*q*9),v2=amp*Math.sin(tFork*p*9);
+ // lamp
+ box(ctx,30,232,30,70,2.2,true);
+ ctx.fillStyle='#2b2620';ctx.fillRect(36,150,18,82);hatch(ctx,36,150,18,82,1.6,false);
+ ctx.beginPath();ctx.ellipse(45,232,17,5,0,0,7);ctx.fillStyle='#3a332b';ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.ellipse(45,148,12,4,0,0,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#f6f1e4';ctx.fillRect(39,62,12,84);ctx.strokeRect(39,62,12,84);
+ ctx.fillStyle='#2b2620';ctx.fillRect(39,108,12,38);ctx.beginPath();ctx.ellipse(45,62,6,2,0,0,7);ctx.stroke();
+ ctx.beginPath();ctx.arc(32,206,3,0,7);ctx.arc(58,206,3,0,7);ctx.fill();
+ // post and arm
+ box(ctx,178,18,26,196,2.6,true);ctx.beginPath();ctx.ellipse(191,16,6,3,0,0,7);ctx.fillStyle='#bbb';ctx.fill();ctx.stroke();
+ box(ctx,204,62,52,18,2.4,false);
+ // fork 1: held by the arm, prongs to the right, vibrating up and down
+ ctx.strokeStyle=INK;ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(256,71);ctx.lineTo(268,71);ctx.stroke();
+ ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(268,66+v1);ctx.lineTo(312,66+v1);ctx.moveTo(268,76-v1);ctx.lineTo(312,76-v1);
+ ctx.moveTo(268,66+v1);ctx.quadraticCurveTo(262,71,268,76-v1);ctx.stroke();
+ ctx.fillStyle='#cfd6dd';ctx.fillRect(308,62+v1,6,5);ctx.strokeStyle=INK;ctx.lineWidth=.8;ctx.strokeRect(308,62+v1,6,5);
+ // fork 2: standing on a block, prongs up, vibrating sideways
+ box(ctx,210,258,30,46,2.2,true);
+ ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(225,258);ctx.lineTo(225,212);ctx.stroke();
+ ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(218+v2,150);ctx.lineTo(218+v2,206);ctx.quadraticCurveTo(225,214,232-v2,206);ctx.lineTo(232-v2,150);ctx.stroke();
+ ctx.fillStyle='#cfd6dd';ctx.fillRect(231-v2,148,6,6);ctx.lineWidth=.8;ctx.strokeRect(231-v2,148,6,6);
+ // numbers on the forks
+ ctx.fillStyle='#8a5a12';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(Q,290,56);ctx.fillText(P,206,182);
+ // mirror on a stand
+ ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(302,182);ctx.lineTo(302,308);ctx.stroke();
+ ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(296,308);ctx.lineTo(302,300);ctx.lineTo(308,308);ctx.stroke();
+ ctx.beginPath();ctx.ellipse(302,166,9,15,0,0,7);ctx.fillStyle='#cfd6dd';ctx.fill();ctx.lineWidth=1.6;ctx.stroke();
+ ctx.beginPath();ctx.arc(302,190,2.5,0,7);ctx.fillStyle=INK;ctx.fill();
+ // dark screen
+ ctx.beginPath();ctx.moveTo(326,70);ctx.lineTo(394,112);ctx.lineTo(394,292);ctx.lineTo(326,292);ctx.closePath();
+ ctx.fillStyle='#111';ctx.fill();
+ const cx=360,cy=200,R=30;
+ ctx.save();ctx.clip();ctx.strokeStyle='rgba(243,239,226,.95)';ctx.lineWidth=1.3;path(ctx,cx,cy,R,phase,harm);ctx.stroke();ctx.restore();
+ // light spot: where the beam lands right now
+ const t=tFork*1.3,sx=cx+R*Math.sin(p*t+phase),sy=cy-R*Math.sin(q*t);
+ // beam
+ ctx.strokeStyle='#3a332b';ctx.lineWidth=.9;ctx.setLineDash([4,3]);ctx.lineDashOffset=-tFork*14;
+ ctx.beginPath();ctx.moveTo(51,100);ctx.lineTo(310,64+v1);ctx.lineTo(234-v2,151);ctx.lineTo(302,166);ctx.stroke();
+ ctx.strokeStyle='#c9a04e';ctx.beginPath();ctx.moveTo(302,166);ctx.lineTo(sx,sy);ctx.stroke();ctx.setLineDash([]);
+ ctx.beginPath();ctx.arc(sx,sy,2.6,0,7);ctx.fillStyle='#fff6d0';ctx.fill();
+}
+
+function strip(){const s=$('strip');s.innerHTML='';
+ for(let k=0;k<5;k++){const c=document.createElement('canvas');s.appendChild(c);
+  const ph=k*Math.PI/(4*Q/gcd(P,Q));c.onclick=()=>{phase=ph;drift=0;$('rD').value=0;sync()};
+  requestAnimationFrame(()=>{const ctx=fit(c);figure(ctx,c.width,c.height,ph,1.2*(devicePixelRatio||1),false)})}}
+
+function label(){const g=gcd(P,Q),iv=IV.find(v=>v[0]*g===P&&v[1]*g===Q);
+ $('rat').innerHTML=`${P} : ${Q}`+(iv?` <small>· ${isEn()?iv[2]:iv[3]}</small>`:'');
+ [...$('chips').children].forEach((b,i)=>b.setAttribute('aria-pressed',IV[i][0]===P&&IV[i][1]===Q))}
+
+function sync(){$('nP').value=P;$('nQ').value=Q;$('vD').textContent=drift.toFixed(2)+' Hz';
+ $('rPh').value=Math.round(((phase%(2*Math.PI))+2*Math.PI)%(2*Math.PI)*180/Math.PI);$('vPh').textContent=$('rPh').value+'°';
+ label();setFreq();}
+
+function setRatio(p,q){P=Math.max(1,Math.min(16,p|0));Q=Math.max(1,Math.min(16,q|0));phase=0;sync();strip()}
+IV.forEach(v=>{const b=document.createElement('button');b.innerHTML=`<span class="ltr">${v[0]}:${v[1]}</span> <span data-l="ar">${v[3]}</span><span data-l="en">${v[2]}</span>`;
+ b.onclick=()=>setRatio(v[0],v[1]);$('chips').appendChild(b)});
+$('nP').onchange=()=>setRatio(+$('nP').value,Q);$('nQ').onchange=()=>setRatio(P,+$('nQ').value);
+$('rD').oninput=()=>{drift=+$('rD').value;sync()};
+$('rPh').oninput=()=>{phase=$('rPh').value*Math.PI/180;drift=0;$('rD').value=0;sync()};
+$('bMode').onclick=()=>{harm=!harm;$('bMode').setAttribute('aria-pressed',harm);if(playing)strike()};
+
+/* sound: two sine forks */
+let ac,ox,oy,gm;
+function freqs(){const g=gcd(P,Q),q=Q/g,p=P/g,u=Math.min(110,880/Math.max(p,q))*(q<2?2:1);return[u*p+drift,u*q]}
+function setFreq(){if(!ox)return;const[fx,fy]=freqs(),t=ac.currentTime;ox.frequency.setTargetAtTime(fx,t,.02);oy.frequency.setTargetAtTime(fy,t,.02)}
+function stopSnd(){if(!ox)return;const t=ac.currentTime;gm.gain.cancelScheduledValues(t);gm.gain.setTargetAtTime(0,t,.05);
+ const a=ox,b=oy;setTimeout(()=>{try{a.stop();b.stop()}catch(e){}},400);ox=oy=null}
+function strike(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}ac.resume();stopSnd();
+ const t=ac.currentTime;gm=ac.createGain();gm.gain.setValueAtTime(0,t);gm.gain.linearRampToValueAtTime(.22,t+.03);
+ if(harm)gm.gain.setTargetAtTime(0,t+.1,2.5);gm.connect(ac.destination);
+ const[fx,fy]=freqs();ox=ac.createOscillator();oy=ac.createOscillator();ox.frequency.value=fx;oy.frequency.value=fy;
+ ox.connect(gm);oy.connect(gm);ox.start();oy.start();playing=true;$('bPlay').setAttribute('aria-pressed',true);
+ if(harm)setTimeout(()=>{if(playing&&harm){stopSnd();playing=false;$('bPlay').setAttribute('aria-pressed',false)}},9000)}
+$('bPlay').onclick=()=>{if(playing){stopSnd();playing=false;$('bPlay').setAttribute('aria-pressed',false)}else strike()};
+
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;tFork+=dt;
+ phase+=2*Math.PI*drift*dt;
+lab();
+ if(drift>0){const d=Math.round(((phase%(2*Math.PI))+2*Math.PI)%(2*Math.PI)*180/Math.PI);$('rPh').value=d;$('vPh').textContent=d+'°'}
+ requestAnimationFrame(loop)}
+
+function lang(l){document.body.classList.toggle('en',l==='en');document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';
+ $('bAr').setAttribute('aria-pressed',l!=='en');$('bEn').setAttribute('aria-pressed',l==='en');label();try{localStorage.setItem('tm-lang',l)}catch(e){}}
+$('bAr').onclick=()=>lang('ar');$('bEn').onclick=()=>lang('en');
+try{if(localStorage.getItem('tm-lang')==='en')lang('en')}catch(e){}
+try{if(window!==top){$('back').target='_blank';$('back').innerHTML='<span data-l="ar">صفحة المنهج ↗</span><span data-l="en">The method page ↗</span>'}}catch(e){}
+sync();strip();requestAnimationFrame(loop);
+addEventListener('resize',strip);
+</script>
+</body>
+</html>
