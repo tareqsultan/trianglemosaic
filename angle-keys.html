@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triangle Mosaic · Two notes, one angle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1f55;--panel:#132462;--ink:#eef2ff;--muted:#a8b3d6;--acc:#12b3a8;--gold:#e9b949;--blue:#6e8ceb;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+body{display:flex;flex-direction:column;min-height:100vh}
+main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:12px 14px 8px}
+h1{font:700 clamp(22px,5vw,30px)/1.15 "Reem Kufi",sans-serif;margin:2px 0 8px;color:var(--gold)}
+.embed h1{display:none}
+.seg{display:flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:12px;margin-bottom:8px}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink);min-height:40px;border-radius:9px;font:500 15px "IBM Plex Sans",sans-serif;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--acc);color:#04211f}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px}
+#cv{display:block;width:100%;aspect-ratio:1/0.6;max-height:42vh;margin:auto}
+.read{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:8px 2px 2px}
+.ang{font:700 clamp(30px,9vw,44px)/1 "Reem Kufi",sans-serif;color:var(--gold)}
+.iv{font:500 18px "Reem Kufi",sans-serif}
+.iv small{display:block;font:400 14px "IBM Plex Sans",sans-serif;color:var(--muted)}
+.how{color:var(--muted);font-size:14px;margin:4px 2px 0}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{font:500 15px "IBM Plex Sans",sans-serif;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+.row button:focus-visible,.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+details{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:15px}
+summary{cursor:pointer;font:600 16px "Reem Kufi",sans-serif;color:var(--gold)}
+details p{margin:6px 0}
+/* keyboard */
+.kbwrap{position:sticky;bottom:0;background:#0b1640;border-top:1px solid var(--line);padding:8px 6px 10px;touch-action:none;user-select:none;-webkit-user-select:none}
+.kb{position:relative;height:150px;max-width:900px;margin:auto;direction:ltr}
+.w,.b{position:absolute;top:0;border-radius:0 0 6px 6px;cursor:pointer}
+.w{height:100%;background:#f4f1e8;border:1px solid #9aa3c4;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:11px;color:#4a5170}
+.b{height:60%;background:#151b33;border:1px solid #000;z-index:2}
+.w.s1{background:#12b3a8;color:#04211f}.b.s1{background:#0e8f87}
+.w.s2{background:#e9b949;color:#2a1e00}.b.s2{background:#c99a2c}
+.w.down{filter:brightness(.88)}.b.down{filter:brightness(1.6)}
+</style>
+</head>
+<body>
+<main>
+<h1>Two notes, one angle</h1>
+<div class="stage"><canvas id="cv" aria-label="The angle between the two notes"></canvas></div>
+<div class="read">
+  <div class="ang" id="ang">–</div>
+  <div class="iv" id="iv">Play two notes<small>on the keyboard below</small></div>
+</div>
+<p class="how" id="how"></p>
+<div class="row"><button id="again">▶ Play both</button><button id="clr">Clear</button></div>
+<details>
+  <summary>What does the angle mean?</summary>
+  <p>Two notes make an interval, and the interval is a ratio of string lengths: the fifth, 3 : 2, sounds two thirds of the string. That part becomes an angle, the angle that lights the same part of a disk, as in the Moon tab:</p>
+  <p style="text-align:center">part = (1 + cos angle) ÷ 2</p>
+  <p>The unison is 0°, the octave a right angle, 90°. The simpler the ratio, the cleaner the angle: the fourth gives 60°, two octaves 120°. The gold marks on the arc are the simple ratios, the consonances, so you can see at a glance which angles the ear finds strongest.</p>
+  <p>Tap a key to choose a note, then a second one. A third key takes the place of the older note. With two fingers you can also press two keys at once.</p>
+</details>
+</main>
+<div class="kbwrap"><div class="kb" id="kb"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.PI/180;
+if(parent!==self)document.body.classList.add('embed');
+const NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const LOW=48,HIGH=72; // C3 .. C5
+const IVN=['Unison','Minor second','Major second','Minor third','Major third','Fourth','Tritone','Fifth','Minor sixth','Major sixth','Minor seventh','Major seventh','Octave',
+ 'Minor ninth','Major ninth','Minor tenth','Major tenth','Eleventh','Augmented eleventh','Twelfth','Minor thirteenth','Major thirteenth','Minor fourteenth','Major fourteenth','Two octaves'];
+const JUST=[[1,1],[16,15],[9,8],[6,5],[5,4],[4,3],[45,32],[3,2],[8,5],[5,3],[16,9],[15,8]];
+let mode='S',sel=[];
+const nm=m=>NAMES[m%12]+(Math.floor(m/12)-1);
+function just(semi){const o=Math.floor(semi/12),[p,q]=JUST[semi%12];return[p*2**o,q]}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+
+/* keyboard */
+const kb=$('kb'),keys={};
+(function build(){const whites=[];for(let m=LOW;m<=HIGH;m++)if(![1,3,6,8,10].includes(m%12))whites.push(m);
+ const ww=100/whites.length;
+ whites.forEach((m,i)=>{const d=document.createElement('div');d.className='w';d.style.left=i*ww+'%';d.style.width=ww+'%';d.textContent=m%12===0?nm(m):NAMES[m%12];d.dataset.m=m;kb.appendChild(d);keys[m]=d});
+ for(let m=LOW;m<=HIGH;m++)if([1,3,6,8,10].includes(m%12)){const i=whites.indexOf(m-1);const d=document.createElement('div');d.className='b';d.style.left=(i+1)*ww-ww*.31+'%';d.style.width=ww*.62+'%';d.dataset.m=m;kb.appendChild(d);keys[m]=d}})();
+
+/* sound */
+let ac;
+function aref(){try{const a=+localStorage.getItem('tm-aref');if(a>300&&a<500)return a}catch(e){}return 440}
+function fET(m){return aref()*2**((m-69)/12)}
+function pluck(f,t){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();
+ o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;lp.type='lowpass';lp.frequency.value=Math.min(9000,f*6);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+2.4);
+ const g2=ac.createGain();g2.gain.value=.25;o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+2.5);o2.stop(t+2.5)}
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();return true}catch(e){return false}}
+function freqs(){const [a,b]=[...sel].sort((x,y)=>x-y);if(mode==='S'&&sel.length===2){const[p,q]=just(b-a);return[fET(a),fET(a)*p/q]}return sel.map(fET)}
+function playBoth(){if(!sel.length||!audio())return;const t=ac.currentTime+.02;freqs().forEach(f=>pluck(f,t))}
+
+function press(m){if(!audio())return;
+ const i=sel.indexOf(m);if(i>=0){sel.splice(i,1)}else{sel.push(m);if(sel.length>2)sel.shift()}
+ const t=ac.currentTime+.01;
+ if(sel.includes(m)){if(sel.length===2)playBoth();else pluck(fET(m),t)}
+ paint()}
+const down=new Map();
+kb.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();down.set(e.pointerId,k);k.classList.add('down');press(+k.dataset.m)});
+const up=e=>{const k=down.get(e.pointerId);if(k){k.classList.remove('down');down.delete(e.pointerId)}};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+$('again').onclick=playBoth;$('clr').onclick=()=>{sel=[];paint()};
+
+/* drawing */
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}const x=c.getContext('2d');x.setTransform(c.width/400,0,0,c.width/400,0,0);return[x,400,400*c.height/c.width]}
+function arcAng(x,cx,cy,r,a0,a1,col){x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,r,a0,a1);x.closePath();x.fillStyle=col;x.fill()}
+const R_=R;
+function drawString(x,W,H){
+ const cx=W/2,cy=H*.7,R=Math.min(W*.4,H*.6);
+ // protractor
+ x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,R,Math.PI,2*Math.PI);x.lineTo(cx-R,cy);x.stroke();
+ x.font='12px "IBM Plex Sans",sans-serif';x.textAlign='center';x.textBaseline='middle';
+ for(let d=0;d<=180;d+=15){const a=Math.PI+d*R_,big=d%45===0,st=false;
+  x.strokeStyle=st?'#e9b949':'rgba(255,255,255,.4)';x.lineWidth=st?2.5:1;x.beginPath();x.moveTo(cx+R*Math.cos(a),cy+R*Math.sin(a));x.lineTo(cx+(R-(big||st?12:6))*Math.cos(a),cy+(R-(big||st?12:6))*Math.sin(a));x.stroke();
+  if(big||st){x.fillStyle=st?'#e9b949':'#a8b3d6';x.fillText(d+'°',cx+(R+16)*Math.cos(a),cy+(R+16)*Math.sin(a))}}
+ [[2,1],[3,2],[4,3],[5,4],[6,5],[5,3],[8,5],[3,1],[4,1]].forEach(([p,q])=>{const th=Math.acos(2*q/p-1),a=Math.PI+th;
+  x.strokeStyle='#e9b949';x.lineWidth=2;x.beginPath();x.moveTo(cx+(R+1)*Math.cos(a),cy+(R+1)*Math.sin(a));x.lineTo(cx+(R-9)*Math.cos(a),cy+(R-9)*Math.sin(a));x.stroke()});
+ // string under
+ const sy=cy+28,sx0=cx-R,sx1=cx+R;
+ x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=2;x.beginPath();x.moveTo(sx0,sy);x.lineTo(sx1,sy);x.stroke();
+ if(sel.length===2){const [a,b]=[...sel].sort((u,v)=>u-v),[p,q]=just(b-a),part=q/p,th=Math.acos(2*part-1)/R_,A=Math.PI+th*R_;
+  arcAng(x,cx,cy,R*.4,Math.PI,A,'rgba(233,185,73,.5)');
+  x.strokeStyle='#eef2ff';x.lineWidth=2.4;x.beginPath();x.moveTo(cx-R,cy);x.lineTo(cx,cy);x.lineTo(cx+R*Math.cos(A),cy+R*Math.sin(A));x.stroke();
+  x.beginPath();x.arc(cx+R*Math.cos(A),cy+R*Math.sin(A),7,0,7);x.fillStyle='#e9b949';x.fill();
+  x.beginPath();x.arc(cx,cy,3.5,0,7);x.fillStyle='#eef2ff';x.fill();
+  x.strokeStyle='#12b3a8';x.lineWidth=5;x.beginPath();x.moveTo(sx0,sy);x.lineTo(sx0+(sx1-sx0)*part,sy);x.stroke();
+  x.fillStyle='#a8b3d6';x.font='12px "IBM Plex Sans",sans-serif';{const g=gcd(p,q);x.fillText('sounding part '+(q/g)+'/'+(p/g),cx,sy+18)}}
+}
+function paint(){
+ for(const m in keys){keys[m].classList.remove('s1','s2');const i=sel.indexOf(+m);if(i>=0)keys[m].classList.add(i===0?'s1':'s2')}
+ const c=$('cv'),[x,W,H]=fit(c);x.clearRect(0,0,W,H);
+ drawString(x,W,H);
+ if(sel.length<2){$('ang').textContent='–';$('iv').innerHTML=(sel.length?'Now a second note':'Play two notes')+'<small>'+(sel.length?nm(sel[0])+' is chosen':'on the keyboard below')+'</small>';$('how').textContent='';return}
+ const [a,b]=[...sel].sort((u,v)=>u-v),semi=b-a,name=IVN[semi]||semi+' semitones';
+ {const[p,q]=just(semi),g=gcd(p,q),th=Math.acos(2*q/p-1)/R_;
+  $('ang').textContent=(Math.abs(th-Math.round(th))<.05?Math.round(th):th.toFixed(1))+'°';
+  $('iv').innerHTML=name+'<small>'+nm(a)+' – '+nm(b)+' · '+(p/g)+' : '+(q/g)+'</small>';
+  $('how').textContent=`Ratio ${p/g} : ${q/g}, so the string sounds ${q/g}/${p/g} of its length. The angle that lights that part of a disk is ${th.toFixed(1)}°.`}
+}
+addEventListener('resize',paint);paint();
+}
+</script>
+</body>
+</html>
