@@ -149,6 +149,10 @@ h2{font-size:clamp(22px,4vw,28px);margin:30px 0 8px}
   <h3>Silence at the new Moon</h3>
   <p>As the crescent thins, the ratio climbs without end. Rather than force a note out of a Moon we cannot see, the string rests when less than a fifth of the disk is lit. The dark Moon is a rest in the score: its silence has weight, and the music returns with the first crescent.</p>
 
+  <h3>Two forks in the sky</h3>
+  <p>The triangle of Sun, Moon and Earth has a second large angle, at the Earth. Let each angle be a tuning fork, one moving a spot of light sideways and the other up and down, and the sky draws Lissajous figures: clear shapes when the two angles stand in a simple ratio, a dense weave between.</p>
+  <p><a id="toSky" href="lissajous.html#sky" style="color:#12b3a8;font-weight:600">▶ See it in the Lissajous tab, Moon &amp; Earth</a></p>
+
   <p>Nothing here says the Moon acts on our lives. The geometry is real, the reading is ours: a Pythagorean way of looking, in which number joins what we see with what we hear.</p>
 </div></div>
 
@@ -282,6 +286,7 @@ $('infoP').onclick=e=>{if(e.target.id==='infoP')info(false)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('infoP').hidden)info(false)});
 drawGrid();cur=now;drawBanner();
 }
+try{if(parent!==self)document.getElementById('toSky').onclick=e=>{e.preventDefault();parent.postMessage({tm:'go',tab:'lissajous',sec:'sky'},'*')}}catch(e){}
 </script>
 </body>
 </html>
