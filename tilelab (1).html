@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TileLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000000;--card:#132462;--ink:#eef2ff;--mute:#a8b3d6;--gold:#e9b949;--teal:#12b3a8;--rose:#e0785a;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+body.en{direction:ltr}
+body.en [data-l=ar],body:not(.en) [data-l=en]{display:none!important}
+main{max-width:760px;margin:auto;padding:18px 16px 50px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+a{color:var(--teal)}
+h1{font:700 clamp(24px,5vw,32px)/1.15 "Reem Kufi",sans-serif;color:var(--gold);margin:.4em 0 .1em}
+button{background:rgba(255,255,255,.07);color:var(--ink);border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:40px;padding:0 12px;font:500 15px "IBM Plex Sans",sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:var(--teal);color:#04211f;border-color:var(--teal)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.row label{color:var(--mute);font-size:.9em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 15px;margin:14px 0;font-size:.95em}
+.card b{color:var(--teal)}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+#sFig{display:block;width:100%;max-width:520px;margin:6px auto 0;aspect-ratio:1;background:#000;border:1px solid var(--line);border-radius:12px}
+.cap{font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+.cap .m,.fk.m h3{color:#e9e6da}.cap .e,.fk.e h3{color:#6e8ceb}
+.when{display:flex;gap:12px;align-items:center}
+#sMoon svg{width:54px;height:54px;display:block}
+.when b{display:block;font:600 16px 'Reem Kufi',sans-serif}.when span{color:var(--mute);font-size:14px}
+.forks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.fk{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.fk h3{margin:0;font-size:.95em}.fk .v{font:700 20px 'Reem Kufi',sans-serif}.fk small{display:block;color:var(--mute)}
+.sr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.sr .r{font:700 26px 'Reem Kufi',sans-serif;color:var(--gold)}.sr .s{color:var(--mute);font-size:.92em}.sr .s b{color:var(--gold)}
+select{background:rgba(255,255,255,.07);color:var(--ink);border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:40px;padding:0 8px;font:15px 'IBM Plex Sans',sans-serif;max-width:100%}
+.wv{width:100%;margin-top:8px}
+select:disabled{opacity:.45}
+select option,select optgroup{background:#132462}
+#sModeTxt{color:var(--mute);font-size:.92em;margin:6px 0 0}
+.warn{max-width:520px;margin:8px auto;padding:8px 12px;border:1px solid rgba(233,185,73,.55);background:rgba(233,185,73,.12);border-radius:12px;font-size:.9em;color:var(--ink)}
+.warn b{color:var(--gold)}
+.month{margin:12px 0 4px}
+.month input[type=month]{background:rgba(255,255,255,.07);color:var(--ink);border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:40px;padding:0 10px;font:15px 'IBM Plex Sans',sans-serif;color-scheme:dark}
+.month input[type=range]{display:block;width:100%;height:40px;margin:4px 0 0;accent-color:var(--gold);cursor:pointer}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.month label{color:var(--mute);font-size:.9em;margin-right:8px}
+h2{font:700 22px/1.2 "Reem Kufi",sans-serif;color:var(--gold);margin:30px 0 4px}
+#tCan{display:block;width:100%;max-width:520px;margin:10px auto 0;height:auto;border:1px solid var(--line);border-radius:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sl{display:block;color:var(--mute);font-size:.9em}.sl output{float:right;color:var(--ink);font-weight:600}
+.sl input{display:block;width:100%;height:40px;margin:0;accent-color:var(--gold);cursor:pointer}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+.cols label{color:var(--mute);font-size:.85em}
+.cols input{display:block;width:100%;height:44px;padding:3px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.3);border-radius:10px;cursor:pointer}
+summary{cursor:pointer;min-height:40px;line-height:40px;font:600 17px/40px 'Reem Kufi',sans-serif;color:var(--gold)}
+#secSet[open] #sSum{display:none}
+#sSum,#sState{color:var(--mute);font-size:.85em;margin-left:6px}
+.step{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px;margin:10px 0 12px}
+.step>*{width:100%;padding:0 6px}
+</style>
+</head>
+<body class="en">
+<main>
+<h1>TileLab: the Moon and the Earth as tuning forks</h1>
+<section id="secSky">
+<canvas id="sFig" width="760" height="760" aria-label="Lissajous figure of the Moon fork and the Earth fork"></canvas>
+<div class="cap">Sideways: <span class="m">Moon fork</span> · Up and down: <span class="e">Earth fork</span></div>
+<details class="card" id="secSet" open>
+<summary>Settings <span id="sSum"></span></summary>
+ <div class="when"><span id="sMoon"></span><div><b id="sDate"></b><span id="sPhase"></span></div></div>
+ <div class="forks">
+  <div class="fk m"><h3>Moon fork</h3><span class="v ltr" id="sFM"></span><small id="sAM"></small><select id="sWM" class="wv" aria-label="Moon fork wave shape"><option value="sine" selected>Sine</option><option value="triangle">Triangle</option><option value="square">Square</option><option value="sawtooth">Sawtooth</option></select></div>
+  <div class="fk e"><h3>Earth fork</h3><span class="v ltr" id="sFE"></span><small id="sAE"></small><select id="sWE" class="wv" aria-label="Earth fork wave shape"><option value="sine" selected>Sine</option><option value="triangle">Triangle</option><option value="square">Square</option><option value="sawtooth">Sawtooth</option></select></div>
+ </div>
+ <div class="sr"><span class="r ltr" id="sR"></span><span class="s" id="sNear"></span></div>
+ <div class="month">
+  <label for="sMonth">Month</label><input type="month" id="sMonth" min="1900-01" max="2100-12" placeholder="YYYY-MM">
+  <input type="range" id="sPos" min="0" max="744" step="1" value="0" aria-label="Position in the month">
+  <div class="ends"><span id="sBeg"></span><span id="sEnd"></span></div>
+  <div class="step"><button id="sPrev">◀ Back</button><select id="sStep" aria-label="Step size"><option value="m10">10 minutes</option><option value="h1">1 hour</option><option value="h6">6 hours</option><option value="d1" selected>1 day</option><option value="d7">1 week</option><option value="M1">1 month</option></select><button id="sNext">Forward ▶</button></div>
+ </div>
+ <div class="row" style="justify-content:flex-start">
+  <button id="sGo" aria-pressed="false">▶ Speed up the days</button>
+  <select id="sSp" aria-label="Speed"><option value="0.05">1 day in 20 s</option><option value="0.2" selected>1 day in 5 s</option><option value="1">1 day per second</option><option value="4">4 days per second</option></select>
+  <button id="sNow">Now</button>
+  <button id="sSvg">Save SVG</button>
+  <button id="sTile">See tiles</button>
+ </div>
+ <label for="sMode" style="color:var(--mute);font-size:.9em">How an angle becomes a frequency</label><br>
+ <select id="sMode"><option value="lin" selected>Frequency follows the angle</option><option value="str">The angle sets a string length (lit and dark)</option><option value="semi">Every 30° is one semitone</option></select>
+ <p id="sModeTxt"></p>
+</details>
+</section>
+<section id="secTile">
+<h2>Tile canvas</h2>
+<canvas id="tCan" width="2000" height="2000" role="img" aria-label="Tiles made from the chosen shape"></canvas>
+<div class="cap" id="tInfo"></div>
+<div class="card">
+ <div class="two"><button id="tCirc" aria-pressed="true">Circle</button><button id="tGrid" aria-pressed="false">Squares</button></div>
+ <label class="sl"><span id="tAL"></span><output id="tAO"></output><input type="range" id="tA"></label>
+ <label class="sl"><span id="tBL"></span><output id="tBO"></output><input type="range" id="tB"></label>
+ <label class="sl">Shape size<output id="tSO"></output><input type="range" id="tS" min="50" max="200" step="5" value="100"></label>
+ <label class="sl" style="margin-bottom:12px">Direction of the shapes<select id="tF" style="display:block;width:100%;margin-top:6px"><option value="same" selected>All the same</option><optgroup label="Both turn 90°"><option value="face">Facing each other</option><option value="back">Back to back</option></optgroup><optgroup label="Only the second changes"><option value="r90">Turned 90° right</option><option value="l90">Turned 90° left</option><option value="both">Turned halfway (180°)</option><option value="ud">Upside down</option><option value="lr">Mirrored left to right</option></optgroup></select></label>
+ <div class="cols"><label>Color 1<input type="color" id="tC1" value="#e9e6da"></label><label>Color 2<input type="color" id="tC2" value="#e9b949"></label><label>Background<input type="color" id="tBg" value="#000000"></label></div>
+ <div class="two" style="margin:0"><button id="tPng">Save image</button><button id="tSvg">Save SVG</button></div>
+</div>
+</section>
+<details class="card" id="secSnd">
+<summary>Sound <span id="sState">off</span></summary>
+<p class="warn" role="note"><b>⚠ Please don’t use headphones here.</b> These are steady tones, and the square and sawtooth waves are sharper than the sine. In headphones they can be harsh on the ear, and one fork can climb very high. Listen through the speaker, with the volume low.</p>
+<div class="row"><button id="sSnd" aria-pressed="false">▶ Play sound</button></div>
+ <div style="margin-top:10px"><label for="sTune" style="color:var(--mute);font-size:.9em">Tuning</label><br>
+ <select id="sTune"><option value="440" selected>A4 = 440 Hz</option><option value="432">A4 = 432 Hz</option></select></div>
+ <p id="sTuneTxt" style="color:var(--mute);font-size:.92em;margin:6px 0 0"></p>
+</details>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),rad=Math.PI/180;
+let A4=440,C4=A4*Math.pow(2,-9/12);
+function earthPos(jd){const T=(jd-2451545)/36525;
+ const a=1.00000261+0.00000562*T,e=0.01671123-0.00004392*T,L=100.46457166+35999.37244981*T,wb=102.93768193+0.32327364*T;
+ const M=(((L-wb+180)%360+360)%360-180)*rad;let E=M+e*Math.sin(M);
+ for(let i=0;i<8;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+ const xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E),w=wb*rad;
+ return[Math.cos(w)*xp-Math.sin(w)*yp,Math.sin(w)*xp+Math.cos(w)*yp,0]}
+function moonGeo(jd){const T=(jd-2451545)/36525,s=Math.sin,c=Math.cos;
+ const Lp=218.3164477+481267.88123421*T,D=(297.8501921+445267.1114034*T)*rad,M=(357.5291092+35999.0502909*T)*rad;
+ const Mp=(134.9633964+477198.8675055*T)*rad,F=(93.2720950+483202.0175233*T)*rad;
+ const lon=(Lp+6.288774*s(Mp)+1.274027*s(2*D-Mp)+0.658314*s(2*D)+0.213618*s(2*Mp)-0.185116*s(M)-0.114332*s(2*F)
+  +0.058793*s(2*D-2*Mp)+0.057066*s(2*D-M-Mp)+0.053322*s(2*D+Mp)+0.045758*s(2*D-M)-0.040923*s(M-Mp)-0.034720*s(D)
+  -0.030383*s(M+Mp)-1.3969713*T)*rad;
+ const lat=(5.128122*s(F)+0.280602*s(Mp+F)+0.277693*s(Mp-F)+0.173237*s(2*D-F))*rad;
+ const d=(385000.56-20905.355*c(Mp)-3699.111*c(2*D-Mp)-2955.968*c(2*D)-569.925*c(2*Mp))/149597870.7;
+ return[d*c(lat)*c(lon),d*c(lat)*s(lon),d*s(lat)]}
+const ang=(u,v)=>Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/(Math.hypot(...u)*Math.hypot(...v)))))/rad;
+function angles(ms){const jd=2440587.5+ms/864e5,E=earthPos(jd),g=moonGeo(jd),Mo=E.map((v,i)=>v+g[i]);
+ const thM=ang(Mo.map(v=>-v),g.map(v=>-v)),thE=ang(E.map(v=>-v),g);return{thM,thE,thS:180-thM-thE}}
+const MODES={
+ lin:{txt:'4 Hz for every degree: 60° gives 240 Hz and 120° gives 480 Hz. The ratio of the forks is the ratio of the angles, so 60° against 120° sounds an octave.',f:t=>4*t},
+ str:{txt:'The angle sets a string length: the Moon fork sounds the lit part of the string, the Earth fork the dark part. At half Moon the two are equal and you hear one tone. Near full and new Moon one fork rises without limit, so it stops at 8 × C4.',f:t=>C4/Math.max(1/8,(1+Math.cos(t*rad))/2)},
+ semi:{txt:'Every 30° is one semitone above C4, so 180° gives F♯, the tritone. The two forks never differ by more than a tritone, so the figures stay close to ellipses.',f:t=>C4*Math.pow(2,t/360)}};
+let mode='lin';const freqs=a=>[MODES[mode].f(a.thM),MODES[mode].f(a.thE)];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function nearest(r){let best=null;for(let q=1;q<=16;q++){const p=Math.round(r*q);if(p<1||p>64)continue;
+ const c=1200*Math.log2(r/(p/q));if(!best||Math.abs(c)<Math.abs(best.c)-0.01)best={p:p/gcd(p,q),q:q/gcd(p,q),c}}return best}
+function tzOff(ms){return -new Date(ms).getTimezoneOffset()/60}
+function moonSvg(lit,waning){const r=24,c=27,phi=Math.acos(2*lit-1),rx=r*Math.abs(Math.cos(phi)),s2=phi<Math.PI/2?1:0;
+ const body=lit>=0.999?`<circle cx="${c}" cy="${c}" r="${r}" fill="#e9e6da"/>`:`<path d="M${c},${c-r} A${r},${r} 0 0 1 ${c},${c+r} A${rx.toFixed(2)},${r} 0 0 ${s2} ${c},${c-r} Z" fill="#e9e6da"/>`;
+ return `<svg viewBox="0 0 54 54" aria-hidden="true"${waning?' style="transform:scaleX(-1)"':''}><circle cx="${c}" cy="${c}" r="${r}" fill="#0f1f55" stroke="#3b4c99"/>${body}</svg>`}
+let tTimer=0,t0=Date.now(),m0=0,m1=0,run=false,ph=0,last=0;
+const WAVES={sine:Math.sin,triangle:t=>2/Math.PI*Math.asin(Math.sin(t)),square:t=>Math.sin(t)>=0?1:-1,sawtooth:t=>{const u=t/(2*Math.PI);return 2*(u-Math.floor(u+.5))}};
+const LOUD={sine:1,triangle:1,square:.4,sawtooth:.5};let wM='sine',wE='sine';
+function setMonth(y,m){m0=+new Date(y,m,1);m1=+new Date(y,m+1,1);const p=n=>String(n).padStart(2,'0'),days=new Date(y,m+1,0).getDate();
+ $('sMonth').value=`${y}-${p(m+1)}`;$('sPos').max=Math.round((m1-m0)/36e5);$('sBeg').textContent=`1/${m+1}`;$('sEnd').textContent=`${days}/${m+1}`}
+function monthOf(ms){const d=new Date(ms);setMonth(d.getFullYear(),d.getMonth())}
+function figPoints(fm,fe,W){const R=W*.43,wx=WAVES[wM],wy=WAVES[wE],r=fm/fe,K=Math.min(160,Math.max(10,10/Math.min(r,1))),N=Math.min(14000,Math.round(600*K*Math.max(1,r))),pts=[];
+ for(let i=0;i<=N;i++){const t=i/N*2*Math.PI*K;pts.push([W/2+R*wx(r*t+ph),W/2-R*wy(t)])}return pts}
+function figSvg(){const[fm,fe]=freqs(angles(t0)),W=760;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W}" width="${W}" height="${W}"><title>TileLab ${$('sDate').textContent}</title><desc>Moon fork ${fm.toFixed(1)} Hz (${wM}), Earth fork ${fe.toFixed(1)} Hz (${wE})</desc><rect width="${W}" height="${W}" fill="#000"/><polyline fill="none" stroke="#e9e6da" stroke-opacity=".85" stroke-width="1.5" stroke-linejoin="round" points="${figPoints(fm,fe,W).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/></svg>`}
+function drawFig(fm,fe){const c=$('sFig'),x=c.getContext('2d'),W=c.width;x.fillStyle='#000';x.fillRect(0,0,W,W);
+ x.strokeStyle='rgba(233,230,218,.85)';x.lineWidth=1.5;x.lineJoin='round';x.beginPath();
+ figPoints(fm,fe,W).forEach(([X,Y],i)=>i?x.lineTo(X,Y):x.moveTo(X,Y));x.stroke()}
+let ac=null,oM,oE,gM,vM,vE;
+function soundOn(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){return false}
+ gM=ac.createGain();gM.gain.value=0;gM.connect(ac.destination);
+ const mk=(pan,w)=>{const o=ac.createOscillator(),v=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():null;o.type=w;v.gain.value=LOUD[w];o.connect(v);if(p){p.pan.value=pan;v.connect(p);p.connect(gM)}else v.connect(gM);o.start();return[o,v]};
+ [oM,vM]=mk(-.7,wM);[oE,vE]=mk(.7,wE);gM.gain.setTargetAtTime(.12,ac.currentTime,.05);return true}
+function soundOff(){if(!gM)return;const a=oM,b=oE,g=gM;oM=oE=gM=null;g.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>{try{a.stop();b.stop()}catch(e){}},300);
+ $('sSnd').setAttribute('aria-pressed','false');$('sSnd').textContent='▶ Play sound';$('sState').textContent='off'}
+function show(){const a=angles(t0),[fm,fe]=freqs(a),r=fm/fe,lit=(1+Math.cos(a.thM*rad))/2,waning=angles(t0+36e5).thM>a.thM;
+ const off=tzOff(t0),d=new Date(t0+off*36e5),p=n=>String(n).padStart(2,'0');
+ $('sDate').textContent=`${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())}  ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}  UTC${off>=0?'+':''}${+off.toFixed(2)}`;
+ $('sSum').textContent=$('sDate').textContent;
+ $('sPhase').textContent=`${waning?'Waning':'Waxing'} · ${(lit*100).toFixed(0)}% lit · Sun angle ${a.thS.toFixed(2)}°`;
+ $('sMoon').innerHTML=moonSvg(lit,waning);
+ $('sFM').textContent=fm.toFixed(1)+' Hz';$('sAM').textContent='Moon angle '+a.thM.toFixed(1)+'°';
+ $('sFE').textContent=fe.toFixed(1)+' Hz';$('sAE').textContent='Earth angle '+a.thE.toFixed(1)+'°';
+ $('sR').textContent=r>=1?r.toFixed(3)+' : 1':'1 : '+(1/r).toFixed(3);
+ const n=nearest(r);$('sNear').innerHTML='';
+ if(n){const b=document.createElement('b');b.textContent=n.p+':'+n.q;$('sNear').append('nearest simple ratio ',b,` · ${n.c>=0?'+':''}${n.c.toFixed(1)} cents`)}
+ $('sPos').value=Math.round((t0-m0)/36e5);$('sPos').setAttribute('aria-valuetext',$('sDate').textContent);
+ drawFig(fm,fe);followTiles();
+ if(gM){const t=ac.currentTime;oM.frequency.setTargetAtTime(Math.max(20,fm),t,.03);oE.frequency.setTargetAtTime(Math.max(20,fe),t,.03)}}
+function frame(now){if(!run)return;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;t0+=dt*(+$('sSp').value)*864e5;ph+=dt*1.2;
+ if(t0>=m1-6e4){t0=m1-6e4;show();stopRun();return}show();requestAnimationFrame(frame)}
+function stopRun(){run=false;$('sGo').textContent='▶ Speed up the days';$('sGo').setAttribute('aria-pressed','false')}
+$('sGo').onclick=()=>{if(run){stopRun();return}if(t0>=m1-6e4)t0=m0;run=true;$('sGo').textContent='❚❚ Pause';$('sGo').setAttribute('aria-pressed','true');last=0;requestAnimationFrame(frame)};
+$('sSnd').onclick=()=>{if(gM)soundOff();else if(soundOn()){$('sSnd').setAttribute('aria-pressed','true');$('sSnd').textContent='❚❚ Stop sound';$('sState').textContent='on';show()}};
+$('sNow').onclick=()=>{t0=Date.now();monthOf(t0);show()};
+$('sPos').oninput=e=>{t0=Math.min(m0+e.target.value*36e5,m1-6e4);show()};
+// Back and Forward move by the chosen step and carry on into the next or previous month
+function step(dir){stopRun();const v=$('sStep').value,n=+v.slice(1)*dir,d=new Date(t0);
+ if(v[0]==='M'){const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}
+ else if(v[0]==='d')d.setDate(d.getDate()+n);else d.setTime(t0+n*(v[0]==='h'?36e5:6e4));
+ t0=Math.max(+new Date(1900,0,1),Math.min(+new Date(2101,0,1)-6e4,+d));if(t0<m0||t0>=m1)monthOf(t0);show()}
+$('sPrev').onclick=()=>step(-1);$('sNext').onclick=()=>step(1);
+$('sMonth').onchange=e=>{const v=/^(\d{4})-(\d{2})$/.exec(e.target.value);if(v&&+v[1]>=1900&&+v[1]<=2100&&+v[2]>=1&&+v[2]<=12){setMonth(+v[1],v[2]-1);t0=m0;show()}else monthOf(m0)};
+const stamp=()=>$('sDate').textContent.slice(0,17).trim().replace(/\s+/g,'-').replace(':','');
+function save(blob,name){const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1e4)}
+const svgBlob=t=>new Blob([t],{type:'image/svg+xml'});
+$('sSvg').onclick=()=>save(svgBlob(figSvg()),'tilelab-'+stamp()+'.svg');
+function modeInfo(){const lin=mode==='lin';$('sTune').disabled=lin;
+ $('sModeTxt').textContent=MODES[mode].txt;
+ $('sTuneTxt').textContent=lin?'Tuning has no effect while “Frequency follows the angle” is chosen above, because that mode has no base note. Choose one of the other two to use it.':`Base note: C4 = ${C4.toFixed(2)} Hz.`}
+$('sMode').onchange=e=>{mode=e.target.value;modeInfo();show()};
+$('sTune').onchange=e=>{A4=+e.target.value;C4=A4*Math.pow(2,-9/12);modeInfo();show()};
+function setWave(o,v,w){if(!gM)return;v.gain.setTargetAtTime(LOUD[w],ac.currentTime,.01);o.type=w}
+$('sWM').onchange=e=>{wM=e.target.value;setWave(oM,vM,wM);show()};
+$('sWE').onchange=e=>{wE=e.target.value;setWave(oE,vE,wE);show()};
+$('sWM').value=wM;$('sWE').value=wE;
+$('sMode').value=mode;$('sTune').value=String(A4);modeInfo();
+monthOf(t0);show();
+// Tile canvas: the figure above, repeated in rings or in a grid
+const TL={circ:{a:12,b:3,A:['Copies around the circle',3,36],B:['Rings',1,6]},grid:{a:4,b:4,A:['Columns',1,12],B:['Rows',1,12]}};
+let tKind='circ',tPts=[],tName='',tQueued=false;
+function takeShape(){const[fm,fe]=freqs(angles(t0));tPts=figPoints(fm,fe,1).map(([x,y])=>[(x-.5)*1.12,(y-.5)*1.12]);tName=stamp();
+ $('tInfo').textContent='Shape from '+$('sDate').textContent+' · '+$('sR').textContent+' · '+wM+' / '+wE}
+// The tiles follow the figure above, a few times a second so sliding and playing stay smooth
+function followTiles(){if(!tTimer)tTimer=setTimeout(()=>{tTimer=0;takeShape();tilesSoon()},run?200:60)}
+function layout(){const{a,b}=TL[tKind],s=$('tS').value/100,out=[];
+ if(tKind==='grid'){const c=2000/Math.max(a,b);for(let j=0;j<b;j++)for(let i=0;i<a;i++)out.push({x:(i+.5)*c,y:(j+.5)*c,d:c*s,r:0,k:(i+j)%2});return{W:Math.round(a*c),H:Math.round(b*c),out}}
+ // Each ring's tiles touch side by side; the next ring sits just inside the previous one
+ const t=Math.tan(Math.PI/a),u=2*t/(1+t);let R=1,far=0;
+ for(let j=0;j<b;j++){const p=R/Math.hypot(1+u/2,u/2),d=p*u;for(let i=0;i<a;i++)out.push({p,d:d*s,q:i/a*2*Math.PI,k:(i+j)%2});far=Math.max(far,Math.hypot(p+d*s/2,d*s/2));R=p-d/2}
+ const f=970/far;return{W:2000,H:2000,out:out.map(o=>({x:1000+o.p*f*Math.sin(o.q),y:1000-o.p*f*Math.cos(o.q),d:o.d*f,r:o.q,k:o.k}))}}
+// [turn in degrees, x scale, y scale] for the first and second tile of each pair (Color 1, Color 2)
+const N0=[0,1,1],FLIP={same:[N0,N0],face:[[-90,1,1],[90,1,1]],back:[[90,1,1],[-90,1,1]],r90:[N0,[90,1,1]],l90:[N0,[-90,1,1]],both:[N0,[180,1,1]],ud:[N0,[0,1,-1]],lr:[N0,[0,-1,1]]},flip=o=>FLIP[$('tF').value][o.k];
+const lineW=d=>Math.max(1.6,d*.005);
+function preview(){tQueued=false;const c=$('tCan'),{W,H}=layout();c.style.aspectRatio=W+'/'+H;c.style.maxWidth=Math.round(520*Math.min(1,W/H))+'px';
+ drawTiles(c,Math.min(1,(c.clientWidth||520)*Math.min(3,window.devicePixelRatio||1)/W))}
+function drawTiles(c,z){const L=layout(),W=Math.round(L.W*z),H=Math.round(L.H*z),out=L.out.map(o=>({...o,x:o.x*z,y:o.y*z,d:o.d*z})),lw=d=>Math.max(z<1?.6:0,lineW(d/z)*z),x=c.getContext('2d'),col=[$('tC1').value,$('tC2').value],stamps={};
+ c.width=W;c.height=H;x.fillStyle=$('tBg').value;x.fillRect(0,0,W,H);
+ for(const o of out){const key=o.k+'/'+o.d.toFixed(2);let m=stamps[key];
+  if(!m){m=stamps[key]=document.createElement('canvas');const n=m.width=m.height=Math.ceil(o.d)+8,g=m.getContext('2d');g.translate(n/2,n/2);g.strokeStyle=col[o.k];g.lineWidth=lw(o.d);g.lineJoin='round';g.beginPath();tPts.forEach(([a,b],i)=>i?g.lineTo(a*o.d,b*o.d):g.moveTo(a*o.d,b*o.d));g.stroke()}
+  x.setTransform(1,0,0,1,o.x,o.y);const[q,fx,fy]=flip(o);x.rotate(o.r+q*rad);x.scale(fx,fy);x.drawImage(m,-m.width/2,-m.height/2)}
+ x.setTransform(1,0,0,1,0,0)}
+function tilesSoon(){if(!tQueued){tQueued=true;requestAnimationFrame(preview)}}
+function tileUi(){const t=TL[tKind];[['tA','A','a'],['tB','B','b']].forEach(([id,K,v])=>{const e=$(id);e.min=t[K][1];e.max=t[K][2];e.value=t[v];$(id+'L').textContent=t[K][0];$(id+'O').textContent=t[v]});
+ $('tSO').textContent=$('tS').value+'%';$('tCirc').setAttribute('aria-pressed',tKind==='circ');$('tGrid').setAttribute('aria-pressed',tKind==='grid');tilesSoon()}
+function tileSvg(){const{W,H,out}=layout(),col=[$('tC1').value,$('tC2').value];
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><title>TileLab tiles ${tName}</title><defs><polyline id="f" fill="none" stroke-linejoin="round" points="${tPts.map(p=>(p[0]*1000).toFixed(1)+','+(p[1]*1000).toFixed(1)).join(' ')}"/></defs><rect width="${W}" height="${H}" fill="${$('tBg').value}"/>${out.map(o=>`<use href="#f" stroke="${col[o.k]}" stroke-width="${(lineW(o.d)/o.d*1000).toFixed(2)}" transform="translate(${o.x.toFixed(2)} ${o.y.toFixed(2)}) rotate(${(o.r/rad+flip(o)[0]).toFixed(3)}) scale(${flip(o).slice(1).map(v=>(v*o.d/1000).toFixed(5)).join(' ')})"/>`).join('')}</svg>`}
+$('tCirc').onclick=()=>{tKind='circ';tileUi()};$('tGrid').onclick=()=>{tKind='grid';tileUi()};
+$('tA').oninput=e=>{TL[tKind].a=+e.target.value;tileUi()};$('tB').oninput=e=>{TL[tKind].b=+e.target.value;tileUi()};$('tS').oninput=tileUi;
+$('tF').onchange=tilesSoon;
+['tC1','tC2','tBg'].forEach(i=>$(i).oninput=tilesSoon);
+$('sTile').onclick=()=>{$('secTile').scrollIntoView({behavior:'smooth'})};
+$('tSvg').onclick=()=>save(svgBlob(tileSvg()),'tilelab-tiles-'+tName+'.svg');
+window.addEventListener('resize',tilesSoon);
+$('tPng').onclick=()=>{const big=document.createElement('canvas');drawTiles(big,1);big.toBlob(async b=>{if(!b)return;const name='tilelab-tiles-'+tName+'.png',f=new File([b],name,{type:'image/png'});
+ // On phones the share sheet offers "Save Image"; elsewhere the file downloads
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ save(b,name)},'image/png')};
+takeShape();tileUi();
+}
+</script>
+</body>
+</html>
