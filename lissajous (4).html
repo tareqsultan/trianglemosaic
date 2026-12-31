@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triangle Mosaic · Lissajous figures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1f55;--card:#132462;--ink:#eef2ff;--mute:#a8b3d6;--gold:#e9b949;--teal:#12b3a8;--rose:#e0785a;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+body.en{direction:ltr}
+body.en [data-l=ar],body:not(.en) [data-l=en]{display:none!important}
+main{max-width:760px;margin:auto;padding:18px 16px 50px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+a{color:var(--teal)}
+h1{font:700 clamp(24px,5vw,32px)/1.15 "Reem Kufi",sans-serif;color:var(--gold);margin:.4em 0 .1em}
+.sub{color:var(--mute);margin:0 0 10px}
+button{background:rgba(255,255,255,.07);color:var(--ink);border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:40px;padding:0 12px;font:500 15px "IBM Plex Sans",sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:var(--teal);color:#04211f;border-color:var(--teal)}
+.stage{max-width:560px;margin:10px auto;background:#efe9da;border-radius:10px;padding:6px;box-shadow:0 2px 14px #0008}
+#lab{display:block;width:100%;aspect-ratio:400/320}
+.ratio{text-align:center;font-size:1.25em;color:var(--gold);direction:ltr;margin:4px 0}
+.ratio small{color:var(--mute);font-size:.7em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.row label{color:var(--mute);font-size:.9em}
+input[type=range]{width:180px;accent-color:var(--gold)}
+input[type=number]{width:60px;min-height:40px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px;font:inherit;text-align:center}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:520px;margin:6px auto;direction:ltr}
+.strip canvas{width:100%;aspect-ratio:1;background:#0d0d0d;border-radius:6px;border:1px solid var(--line);cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 15px;margin:14px 0;font-size:.95em}
+.card b{color:var(--teal)}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.embed #back{font-size:.9em}.ratio{font-family:'Reem Kufi',sans-serif}
+
+.seg{display:flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:12px;max-width:520px;margin:12px auto 4px}
+.seg button{flex:1;border:0;background:transparent;min-height:40px}
+.seg button[aria-selected=true]{background:var(--teal);color:#04211f}
+#sFig{display:block;width:100%;max-width:520px;margin:6px auto 0;aspect-ratio:1;background:#000;border:1px solid var(--line);border-radius:12px}
+#sGraph{display:block;width:100%;aspect-ratio:760/300;background:#000;border:1px solid var(--line);border-radius:12px;margin-top:16px}
+.cap{font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+.cap .m,.fk.m h3{color:#e9e6da}.cap .e,.fk.e h3{color:#6e8ceb}
+.when{display:flex;gap:12px;align-items:center}
+#sMoon svg{width:54px;height:54px;display:block}
+.when b{display:block;font:600 16px 'Reem Kufi',sans-serif}.when span{color:var(--mute);font-size:14px}
+.forks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.fk{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.fk h3{margin:0;font-size:.95em}.fk .v{font:700 20px 'Reem Kufi',sans-serif}.fk small{display:block;color:var(--mute)}
+.sr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.sr .r{font:700 26px 'Reem Kufi',sans-serif;color:var(--gold)}.sr .s{color:var(--mute);font-size:.92em}.sr .s b{color:var(--gold)}
+select{background:rgba(255,255,255,.07);color:var(--ink);border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:40px;padding:0 8px;font:15px 'IBM Plex Sans',sans-serif;max-width:100%}
+select option{background:#132462}
+#sModeTxt{color:var(--mute);font-size:.92em;margin:6px 0 0}
+</style>
+</head>
+<body class="en">
+<main>
+<header>
+  <a href="method.html" id="back"><span data-l="en">← Back to the method page</span></a>
+</header>
+
+
+<h1 data-l="en">Lissajous figures: sound made shape</h1>
+<div class="seg" role="tablist"><button role="tab" id="segLab" aria-selected="true">Tuning forks</button><button role="tab" id="segSky" aria-selected="false">Moon &amp; Earth</button></div>
+<section id="secLab">
+
+<p class="sub" data-l="en">Two tuning forks at right angles: one moves the light sideways, the other up and down. Choose the ratio between them, then watch the figure and hear it.</p>
+
+<div class="stage"><canvas id="lab"></canvas></div>
+<div class="ratio" id="rat"></div>
+
+<div class="chips" id="chips"></div>
+<div class="row">
+  <label data-l="en">Sideways fork</label>
+  <input type="number" id="nP" min="1" max="16" value="2">
+  <span>:</span>
+  <input type="number" id="nQ" min="1" max="16" value="1">
+  <label data-l="en">Up-down fork</label>
+</div>
+<div class="row">
+  <button id="bPlay" aria-pressed="false"><span data-l="en">▶ Strike the forks</span></button>
+  <button id="bMode" aria-pressed="false"><span data-l="en">Harmonograph mode</span></button>
+</div>
+<div class="row">
+  <label for="rD"><span data-l="en">Out of tune by</span></label>
+  <input type="range" id="rD" min="0" max="2" step="0.05" value="0.25">
+  <span class="ltr" id="vD"></span>
+</div>
+<div class="row">
+  <label for="rPh"><span data-l="en">Phase</span></label>
+  <input type="range" id="rPh" min="0" max="360" step="1" value="0">
+  <span class="ltr" id="vPh"></span>
+</div>
+
+
+<p class="sub" style="text-align:center" data-l="en">Phases of the same ratio, as on the book's page (tap one):</p>
+<div class="strip" id="strip"></div>
+
+
+<div class="card" data-l="en">
+<p style="margin-top:0"><b>What are you seeing?</b> In the mid-nineteenth century the Frenchman Jules Lissajous fixed a small mirror to a tuning fork, aimed a light beam at it, then added a second fork at right angles. When the frequencies stand in a simple ratio, the light draws a calm closed figure. The octave <span class="ltr">2:1</span> draws a figure eight, the fifth <span class="ltr">3:2</span> something a little richer. The bigger the numbers, the busier the figure.</p>
+<p><b>Why does the figure turn?</b> Two real forks are never perfectly in tune. The small difference walks the figure slowly through its phases, which are the figures in the book's rows. It turns exactly as fast as the "beats" you hear: set the detuning to zero and the figure stands still while the sound clears.</p>
+<p style="margin-bottom:0"><b>The harmonograph:</b> Professor Blackburn replaced the fork with a pendulum. A pendulum slowly dies away, so the pen draws the figure as it shrinks toward the centre. These are the drawings Ashton's book is built on.</p>
+</div>
+</section>
+<section id="secSky" hidden>
+<p class="sub">In the triangle of Sun, Moon and Earth there are two large angles: at the Moon, between the Sun and the Earth, and at the Earth, between the Sun and the Moon. Here each angle becomes a tuning fork. The Moon fork moves the light sideways and the Earth fork moves it up and down. Speed up the days and watch the figure the sky draws.</p>
+<canvas id="sFig" width="760" height="760" aria-label="Lissajous figure of the Moon fork and the Earth fork"></canvas>
+<div class="cap">Sideways: <span class="m">Moon fork</span> · Up and down: <span class="e">Earth fork</span></div>
+<div class="card">
+ <div class="when"><span id="sMoon"></span><div><b id="sDate"></b><span id="sPhase"></span></div></div>
+ <div class="forks">
+  <div class="fk m"><h3>Moon fork</h3><span class="v ltr" id="sFM"></span><small id="sAM"></small></div>
+  <div class="fk e"><h3>Earth fork</h3><span class="v ltr" id="sFE"></span><small id="sAE"></small></div>
+ </div>
+ <div class="sr"><span class="r ltr" id="sR"></span><span class="s" id="sNear"></span></div>
+ <div class="row" style="justify-content:flex-start">
+  <button id="sGo" aria-pressed="false">▶ Speed up the days</button>
+  <select id="sSp" aria-label="Speed"><option value="0.05">1 day in 20 s</option><option value="0.2" selected>1 day in 5 s</option><option value="1">1 day per second</option><option value="4">4 days per second</option></select>
+  <button id="sSnd" aria-pressed="false">Sound</button>
+  <button id="sNow">Now</button>
+ </div>
+ <label for="sMode" style="color:var(--mute);font-size:.9em">How an angle becomes a frequency</label><br>
+ <select id="sMode"><option value="lin" selected>Frequency follows the angle</option><option value="str">The angle sets a string length (lit and dark)</option><option value="semi">Every 30° is one semitone</option></select>
+ <p id="sModeTxt"></p>
+</div>
+<canvas id="sGraph" width="760" height="300" aria-label="Ratio of the two forks through the month"></canvas>
+<div class="cap">The ratio of the two forks through the current lunar month. Horizontal lines are simple ratios; the gold line is the moment shown.</div>
+<div class="card"><b>What are you seeing?</b> The ratio between the forks changes all the time, so the figure never stands still. When it passes a simple ratio such as 1:1, 2:1 or 3:2, the figure closes for a moment into a clean shape: a circle or ellipse, a figure eight, a knot. Between simple ratios it melts into a dense, turning weave. The smaller the numbers, the clearer the figure; the bigger, the busier its threads. Positions come from the same kind of orbital calculation as the Moon tab. Sound: the Moon fork in the left ear, the Earth fork in the right.</div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const IV=[[1,1,'Unison'],[2,1,'Octave'],[3,2,'Fifth'],[4,3,'Fourth'],
+ [5,4,'Major third'],[6,5,'Minor third'],[5,3,'Major sixth'],
+ [8,5,'Minor sixth'],[9,8,'Whole tone'],[3,1,'Twelfth']];
+let P=2,Q=1,phase=0,drift=.25,harm=false,playing=false,last=performance.now(),tFork=0;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const isEn=()=>document.body.classList.contains('en');
+
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;
+ if(c.width!==Math.round(r.width*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}return c.getContext('2d')}
+
+function path(ctx,cx,cy,R,ph,harmonic){
+ const g=gcd(P,Q),p=P/g,q=Q/g;ctx.beginPath();
+ if(!harmonic){const N=Math.max(400,160*(p+q));
+  for(let i=0;i<=N;i++){const t=i/N*2*Math.PI;const x=cx+R*Math.sin(p*t+ph),y=cy-R*Math.sin(q*t);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}}
+ else{const N=6000,T=2*Math.PI*36,e=0.003;
+  for(let i=0;i<=N;i++){const t=i/N*T,k=Math.exp(-0.012*t);
+   const x=cx+R*k*Math.sin(p*t*(1+e)+ph),y=cy-R*k*Math.exp(-0.004*t)*Math.sin(q*t);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}}
+}
+function figure(ctx,W,H,ph,lw,harmonic){ctx.fillStyle='#0d0d0d';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#f3efe2';ctx.lineWidth=lw;ctx.lineJoin='round';path(ctx,W/2,H/2,W*.42,ph,harmonic);ctx.stroke()}
+
+/* the laboratory, drawn like the book's engraving */
+const INK='#1d1a16';
+function hatch(ctx,x,y,w,h,step,vert){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.lineWidth=.6;ctx.strokeStyle=INK;ctx.beginPath();
+ if(vert)for(let i=x;i<x+w;i+=step){ctx.moveTo(i,y);ctx.lineTo(i+(Math.sin(i*7)*1.2),y+h)}
+ else for(let i=y;i<y+h;i+=step){ctx.moveTo(x,i);ctx.lineTo(x+w,i+(Math.sin(i*5)*.8))}ctx.stroke();ctx.restore()}
+function box(ctx,x,y,w,h,step,vert){ctx.fillStyle='#d8cfb9';ctx.fillRect(x,y,w,h);hatch(ctx,x,y,w,h,step,vert);ctx.lineWidth=1.2;ctx.strokeStyle=INK;ctx.strokeRect(x,y,w,h)}
+function lab(){
+ const c=$('lab'),ctx=fit(c),k=c.width/400;ctx.setTransform(k,0,0,k,0,0);
+ ctx.fillStyle='#efe9da';ctx.fillRect(0,0,400,320);ctx.lineCap='round';ctx.lineJoin='round';
+ const g=gcd(P,Q),p=P/g,q=Q/g,amp=playing?1.6:.25;
+ const v1=amp*Math.sin(tFork*q*9),v2=amp*Math.sin(tFork*p*9);
+ // lamp
+ box(ctx,30,232,30,70,2.2,true);
+ ctx.fillStyle='#2b2620';ctx.fillRect(36,150,18,82);hatch(ctx,36,150,18,82,1.6,false);
+ ctx.beginPath();ctx.ellipse(45,232,17,5,0,0,7);ctx.fillStyle='#3a332b';ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.ellipse(45,148,12,4,0,0,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#f6f1e4';ctx.fillRect(39,62,12,84);ctx.strokeRect(39,62,12,84);
+ ctx.fillStyle='#2b2620';ctx.fillRect(39,108,12,38);ctx.beginPath();ctx.ellipse(45,62,6,2,0,0,7);ctx.stroke();
+ ctx.beginPath();ctx.arc(32,206,3,0,7);ctx.arc(58,206,3,0,7);ctx.fill();
+ // post and arm
+ box(ctx,178,18,26,196,2.6,true);ctx.beginPath();ctx.ellipse(191,16,6,3,0,0,7);ctx.fillStyle='#bbb';ctx.fill();ctx.stroke();
+ box(ctx,204,62,52,18,2.4,false);
+ // fork 1: held by the arm, prongs to the right, vibrating up and down
+ ctx.strokeStyle=INK;ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(256,71);ctx.lineTo(268,71);ctx.stroke();
+ ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(268,66+v1);ctx.lineTo(312,66+v1);ctx.moveTo(268,76-v1);ctx.lineTo(312,76-v1);
+ ctx.moveTo(268,66+v1);ctx.quadraticCurveTo(262,71,268,76-v1);ctx.stroke();
+ ctx.fillStyle='#cfd6dd';ctx.fillRect(308,62+v1,6,5);ctx.strokeStyle=INK;ctx.lineWidth=.8;ctx.strokeRect(308,62+v1,6,5);
+ // fork 2: standing on a block, prongs up, vibrating sideways
+ box(ctx,210,258,30,46,2.2,true);
+ ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(225,258);ctx.lineTo(225,212);ctx.stroke();
+ ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(218+v2,150);ctx.lineTo(218+v2,206);ctx.quadraticCurveTo(225,214,232-v2,206);ctx.lineTo(232-v2,150);ctx.stroke();
+ ctx.fillStyle='#cfd6dd';ctx.fillRect(231-v2,148,6,6);ctx.lineWidth=.8;ctx.strokeRect(231-v2,148,6,6);
+ // numbers on the forks
+ ctx.fillStyle='#8a5a12';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(Q,290,56);ctx.fillText(P,206,182);
+ // mirror on a stand
+ ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(302,182);ctx.lineTo(302,308);ctx.stroke();
+ ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(296,308);ctx.lineTo(302,300);ctx.lineTo(308,308);ctx.stroke();
+ ctx.beginPath();ctx.ellipse(302,166,9,15,0,0,7);ctx.fillStyle='#cfd6dd';ctx.fill();ctx.lineWidth=1.6;ctx.stroke();
+ ctx.beginPath();ctx.arc(302,190,2.5,0,7);ctx.fillStyle=INK;ctx.fill();
+ // dark screen
+ ctx.beginPath();ctx.moveTo(326,70);ctx.lineTo(394,112);ctx.lineTo(394,292);ctx.lineTo(326,292);ctx.closePath();
+ ctx.fillStyle='#111';ctx.fill();
+ const cx=360,cy=200,R=30;
+ ctx.save();ctx.clip();ctx.strokeStyle='rgba(243,239,226,.95)';ctx.lineWidth=1.3;path(ctx,cx,cy,R,phase,harm);ctx.stroke();ctx.restore();
+ // light spot: where the beam lands right now
+ const t=tFork*1.3,sx=cx+R*Math.sin(p*t+phase),sy=cy-R*Math.sin(q*t);
+ // beam
+ ctx.strokeStyle='#3a332b';ctx.lineWidth=.9;ctx.setLineDash([4,3]);ctx.lineDashOffset=-tFork*14;
+ ctx.beginPath();ctx.moveTo(51,100);ctx.lineTo(310,64+v1);ctx.lineTo(234-v2,151);ctx.lineTo(302,166);ctx.stroke();
+ ctx.strokeStyle='#c9a04e';ctx.beginPath();ctx.moveTo(302,166);ctx.lineTo(sx,sy);ctx.stroke();ctx.setLineDash([]);
+ ctx.beginPath();ctx.arc(sx,sy,2.6,0,7);ctx.fillStyle='#fff6d0';ctx.fill();
+}
+
+function strip(){const s=$('strip');s.innerHTML='';
+ for(let k=0;k<5;k++){const c=document.createElement('canvas');s.appendChild(c);
+  const ph=k*Math.PI/(4*Q/gcd(P,Q));c.onclick=()=>{phase=ph;drift=0;$('rD').value=0;sync()};
+  requestAnimationFrame(()=>{const ctx=fit(c);figure(ctx,c.width,c.height,ph,1.2*(devicePixelRatio||1),false)})}}
+
+function label(){const g=gcd(P,Q),iv=IV.find(v=>v[0]*g===P&&v[1]*g===Q);
+ $('rat').innerHTML=`${P} : ${Q}`+(iv?` <small>· ${iv[2]}</small>`:'');
+ [...$('chips').children].forEach((b,i)=>b.setAttribute('aria-pressed',IV[i][0]===P&&IV[i][1]===Q))}
+
+function sync(){$('nP').value=P;$('nQ').value=Q;$('vD').textContent=drift.toFixed(2)+' Hz';
+ $('rPh').value=Math.round(((phase%(2*Math.PI))+2*Math.PI)%(2*Math.PI)*180/Math.PI);$('vPh').textContent=$('rPh').value+'°';
+ label();setFreq();}
+
+function setRatio(p,q){P=Math.max(1,Math.min(16,p|0));Q=Math.max(1,Math.min(16,q|0));phase=0;sync();strip()}
+IV.forEach(v=>{const b=document.createElement('button');b.innerHTML=`<span class="ltr">${v[0]}:${v[1]}</span> <span data-l="en">${v[2]}</span>`;
+ b.onclick=()=>setRatio(v[0],v[1]);$('chips').appendChild(b)});
+$('nP').onchange=()=>setRatio(+$('nP').value,Q);$('nQ').onchange=()=>setRatio(P,+$('nQ').value);
+$('rD').oninput=()=>{drift=+$('rD').value;sync()};
+$('rPh').oninput=()=>{phase=$('rPh').value*Math.PI/180;drift=0;$('rD').value=0;sync()};
+$('bMode').onclick=()=>{harm=!harm;$('bMode').setAttribute('aria-pressed',harm);if(playing)strike()};
+
+/* sound: two sine forks */
+let ac,ox,oy,gm;
+function freqs(){const g=gcd(P,Q),q=Q/g,p=P/g,u=Math.min(110,880/Math.max(p,q))*(q<2?2:1);return[u*p+drift,u*q]}
+function setFreq(){if(!ox)return;const[fx,fy]=freqs(),t=ac.currentTime;ox.frequency.setTargetAtTime(fx,t,.02);oy.frequency.setTargetAtTime(fy,t,.02)}
+function stopSnd(){if(!ox)return;const t=ac.currentTime;gm.gain.cancelScheduledValues(t);gm.gain.setTargetAtTime(0,t,.05);
+ const a=ox,b=oy;setTimeout(()=>{try{a.stop();b.stop()}catch(e){}},400);ox=oy=null}
+function strike(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}ac.resume();stopSnd();
+ const t=ac.currentTime;gm=ac.createGain();gm.gain.setValueAtTime(0,t);gm.gain.linearRampToValueAtTime(.22,t+.03);
+ if(harm)gm.gain.setTargetAtTime(0,t+.1,2.5);gm.connect(ac.destination);
+ const[fx,fy]=freqs();ox=ac.createOscillator();oy=ac.createOscillator();ox.frequency.value=fx;oy.frequency.value=fy;
+ ox.connect(gm);oy.connect(gm);ox.start();oy.start();playing=true;$('bPlay').setAttribute('aria-pressed',true);
+ if(harm)setTimeout(()=>{if(playing&&harm){stopSnd();playing=false;$('bPlay').setAttribute('aria-pressed',false)}},9000)}
+$('bPlay').onclick=()=>{if(playing){stopSnd();playing=false;$('bPlay').setAttribute('aria-pressed',false)}else strike()};
+
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;tFork+=dt;
+ phase+=2*Math.PI*drift*dt;
+if(!$('secLab').hidden)lab();
+ if(drift>0){const d=Math.round(((phase%(2*Math.PI))+2*Math.PI)%(2*Math.PI)*180/Math.PI);$('rPh').value=d;$('vPh').textContent=d+'°'}
+ requestAnimationFrame(loop)}
+
+try{if(window!==top){$('back').target='_blank';$('back').innerHTML='<span data-l="en">The method page ↗</span>'}}catch(e){}
+if(parent!==self)document.body.classList.add('embed');
+sync();strip();requestAnimationFrame(loop);
+addEventListener('resize',strip);
+</script>
+<script>
+{
+const $=id=>document.getElementById(id),rad=Math.PI/180,C4=261.63;
+function earthPos(jd){const T=(jd-2451545)/36525;
+ const a=1.00000261+0.00000562*T,e=0.01671123-0.00004392*T,L=100.46457166+35999.37244981*T,wb=102.93768193+0.32327364*T;
+ const M=(((L-wb+180)%360+360)%360-180)*rad;let E=M+e*Math.sin(M);
+ for(let i=0;i<8;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+ const xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E),w=wb*rad;
+ return[Math.cos(w)*xp-Math.sin(w)*yp,Math.sin(w)*xp+Math.cos(w)*yp,0]}
+function moonGeo(jd){const T=(jd-2451545)/36525,s=Math.sin,c=Math.cos;
+ const Lp=218.3164477+481267.88123421*T,D=(297.8501921+445267.1114034*T)*rad,M=(357.5291092+35999.0502909*T)*rad;
+ const Mp=(134.9633964+477198.8675055*T)*rad,F=(93.2720950+483202.0175233*T)*rad;
+ const lon=(Lp+6.288774*s(Mp)+1.274027*s(2*D-Mp)+0.658314*s(2*D)+0.213618*s(2*Mp)-0.185116*s(M)-0.114332*s(2*F)
+  +0.058793*s(2*D-2*Mp)+0.057066*s(2*D-M-Mp)+0.053322*s(2*D+Mp)+0.045758*s(2*D-M)-0.040923*s(M-Mp)-0.034720*s(D)
+  -0.030383*s(M+Mp)-1.3969713*T)*rad;
+ const lat=(5.128122*s(F)+0.280602*s(Mp+F)+0.277693*s(Mp-F)+0.173237*s(2*D-F))*rad;
+ const d=(385000.56-20905.355*c(Mp)-3699.111*c(2*D-Mp)-2955.968*c(2*D)-569.925*c(2*Mp))/149597870.7;
+ return[d*c(lat)*c(lon),d*c(lat)*s(lon),d*s(lat)]}
+const ang=(u,v)=>Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/(Math.hypot(...u)*Math.hypot(...v)))))/rad;
+function angles(ms){const jd=2440587.5+ms/864e5,E=earthPos(jd),g=moonGeo(jd),Mo=E.map((v,i)=>v+g[i]);
+ const thM=ang(Mo.map(v=>-v),g.map(v=>-v)),thE=ang(E.map(v=>-v),g);return{thM,thE,thS:180-thM-thE}}
+const MODES={
+ lin:{txt:'4 Hz for every degree: 60° gives 240 Hz and 120° gives 480 Hz. The ratio of the forks is the ratio of the angles, so 60° against 120° sounds an octave.',f:t=>4*t},
+ str:{txt:'As in the Moon tab, the angle sets a string length: the Moon fork sounds the lit part of the string, the Earth fork the dark part. At half Moon the two are equal and you hear one tone. Near full and new Moon one fork rises without limit, so it stops at 8 × C4.',f:t=>C4/Math.max(1/8,(1+Math.cos(t*rad))/2)},
+ semi:{txt:'Every 30° is one semitone above C4, so 180° gives F♯, the tritone. The two forks never differ by more than a tritone, so the figures stay close to ellipses.',f:t=>C4*Math.pow(2,t/360)}};
+let mode='lin';const freqs=a=>[MODES[mode].f(a.thM),MODES[mode].f(a.thE)];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function nearest(r){let best=null;for(let q=1;q<=16;q++){const p=Math.round(r*q);if(p<1||p>64)continue;
+ const c=1200*Math.log2(r/(p/q));if(!best||Math.abs(c)<Math.abs(best.c)-0.01)best={p:p/gcd(p,q),q:q/gcd(p,q),c}}return best}
+function tzOff(ms){try{const t=localStorage.getItem('tm-tz');if(t&&t!=='local'&&!isNaN(+t))return +t}catch(e){}return -new Date(ms).getTimezoneOffset()/60}
+function moonSvg(lit,waning){const r=24,c=27,phi=Math.acos(2*lit-1),rx=r*Math.abs(Math.cos(phi)),s2=phi<Math.PI/2?1:0;
+ const body=lit>=0.999?`<circle cx="${c}" cy="${c}" r="${r}" fill="#e9e6da"/>`:`<path d="M${c},${c-r} A${r},${r} 0 0 1 ${c},${c+r} A${rx.toFixed(2)},${r} 0 0 ${s2} ${c},${c-r} Z" fill="#e9e6da"/>`;
+ return `<svg viewBox="0 0 54 54" aria-hidden="true"${waning?' style="transform:scaleX(-1)"':''}><circle cx="${c}" cy="${c}" r="${r}" fill="#0f1f55" stroke="#3b4c99"/>${body}</svg>`}
+let t0=Date.now(),run=false,ph=0,last=0,gCache=null;
+function drawFig(fm,fe){const c=$('sFig'),x=c.getContext('2d'),W=c.width,R=W*.43;x.fillStyle='#000';x.fillRect(0,0,W,W);
+ const r=fm/fe,K=Math.min(160,Math.max(10,10/Math.min(r,1))),N=Math.min(14000,Math.round(600*K*Math.max(1,r)));
+ x.strokeStyle='rgba(233,230,218,.85)';x.lineWidth=1.5;x.lineJoin='round';x.beginPath();
+ for(let i=0;i<=N;i++){const t=i/N*2*Math.PI*K,X=W/2+R*Math.sin(r*t+ph),Y=W/2-R*Math.sin(t);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}
+function drawGraph(){const c=$('sGraph'),x=c.getContext('2d'),W=c.width,H=c.height,pL=70,pR=20,pT=14,pB=40,span=30*864e5,start=t0-span/2;
+ if(!gCache||gCache.mode!==mode||Math.abs(gCache.start-start)>864e5/2){const pts=[];for(let i=0;i<=240;i++){const ms=start+i/240*span,[fm,fe]=freqs(angles(ms));pts.push([ms,Math.log2(fm/fe)])}gCache={mode,start,pts}}
+ const{pts}=gCache,s0=gCache.start;
+ const lo=Math.max(-3,Math.min(...pts.map(p=>p[1]))-.15),hi=Math.min(3,Math.max(...pts.map(p=>p[1]))+.15);
+ const X=ms=>pL+(ms-s0)/span*(W-pL-pR),Y=v=>pT+(hi-v)/(hi-lo)*(H-pT-pB);
+ x.fillStyle='#000';x.fillRect(0,0,W,H);x.font="24px 'IBM Plex Sans',sans-serif";x.textAlign='right';x.textBaseline='middle';let lastY=-99;
+ [[1,4],[1,3],[1,2],[2,3],[3,4],[1,1],[4,3],[3,2],[2,1],[3,1],[4,1]].forEach(([p,q])=>{const v=Math.log2(p/q);if(v<lo||v>hi)return;
+  if(Math.abs(Y(v)-lastY)<28&&p!==q)return;lastY=Y(v);x.strokeStyle=p===q?'#3b4c99':'#1d2a66';x.lineWidth=1;x.beginPath();x.moveTo(pL,Y(v));x.lineTo(W-pR,Y(v));x.stroke();
+  x.fillStyle='#a8b3d6';x.fillText(p+':'+q,pL-8,Y(v))});
+ x.strokeStyle='#e9e6da';x.lineWidth=2.2;x.beginPath();pts.forEach(([ms,v],i)=>{const yy=Y(Math.max(lo,Math.min(hi,v)));i?x.lineTo(X(ms),yy):x.moveTo(X(ms),yy)});x.stroke();
+ x.fillStyle='#a8b3d6';x.textAlign='center';x.textBaseline='alphabetic';
+ for(let d=-15;d<=15;d+=5){const ms=t0+d*864e5,dt=new Date(ms+tzOff(ms)*36e5);x.fillText(`${dt.getUTCDate()}/${dt.getUTCMonth()+1}`,X(ms),H-10)}
+ x.strokeStyle='#e9b949';x.lineWidth=2;x.beginPath();x.moveTo(X(t0),pT);x.lineTo(X(t0),H-pB);x.stroke()}
+let ac=null,oM,oE,gM;
+function soundOn(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){return false}
+ gM=ac.createGain();gM.gain.value=0;gM.connect(ac.destination);
+ const mk=pan=>{const o=ac.createOscillator(),p=ac.createStereoPanner?ac.createStereoPanner():null;o.type='sine';if(p){p.pan.value=pan;o.connect(p);p.connect(gM)}else o.connect(gM);o.start();return o};
+ oM=mk(-.7);oE=mk(.7);gM.gain.setTargetAtTime(.12,ac.currentTime,.05);return true}
+function soundOff(){if(!gM)return;const a=oM,b=oE,g=gM;oM=oE=gM=null;g.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>{try{a.stop();b.stop()}catch(e){}},300);
+ $('sSnd').setAttribute('aria-pressed','false');$('sSnd').textContent='Sound'}
+function show(){const a=angles(t0),[fm,fe]=freqs(a),r=fm/fe,lit=(1+Math.cos(a.thM*rad))/2,waning=angles(t0+36e5).thM>a.thM;
+ const off=tzOff(t0),d=new Date(t0+off*36e5),p=n=>String(n).padStart(2,'0');
+ $('sDate').textContent=`${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())}  ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}  UTC${off>=0?'+':''}${off}`;
+ $('sPhase').textContent=`${waning?'Waning':'Waxing'} · ${(lit*100).toFixed(0)}% lit · Sun angle ${a.thS.toFixed(2)}°`;
+ $('sMoon').innerHTML=moonSvg(lit,waning);
+ $('sFM').textContent=fm.toFixed(1)+' Hz';$('sAM').textContent='Moon angle '+a.thM.toFixed(1)+'°';
+ $('sFE').textContent=fe.toFixed(1)+' Hz';$('sAE').textContent='Earth angle '+a.thE.toFixed(1)+'°';
+ $('sR').textContent=r>=1?r.toFixed(3)+' : 1':'1 : '+(1/r).toFixed(3);
+ const n=nearest(r);$('sNear').innerHTML='';
+ if(n){const b=document.createElement('b');b.textContent=n.p+':'+n.q;$('sNear').append('nearest simple ratio ',b,` · ${n.c>=0?'+':''}${n.c.toFixed(1)} cents`)}
+ drawFig(fm,fe);drawGraph();
+ if(gM){const t=ac.currentTime;oM.frequency.setTargetAtTime(Math.max(20,fm),t,.03);oE.frequency.setTargetAtTime(Math.max(20,fe),t,.03)}}
+function frame(now){if(!run)return;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;t0+=dt*(+$('sSp').value)*864e5;ph+=dt*1.2;show();requestAnimationFrame(frame)}
+function stopRun(){run=false;$('sGo').textContent='▶ Speed up the days';$('sGo').setAttribute('aria-pressed','false')}
+$('sGo').onclick=()=>{if(run){stopRun();return}run=true;$('sGo').textContent='❚❚ Pause';$('sGo').setAttribute('aria-pressed','true');last=0;requestAnimationFrame(frame)};
+$('sSnd').onclick=()=>{if(gM)soundOff();else if(soundOn()){$('sSnd').setAttribute('aria-pressed','true');$('sSnd').textContent='Sound on';show()}};
+$('sNow').onclick=()=>{t0=Date.now();show()};
+$('sMode').onchange=e=>{mode=e.target.value;$('sModeTxt').textContent=MODES[mode].txt;gCache=null;show()};
+$('sModeTxt').textContent=MODES[mode].txt;
+function tab(sky){$('secSky').hidden=!sky;$('secLab').hidden=sky;$('segSky').setAttribute('aria-selected',sky);$('segLab').setAttribute('aria-selected',!sky);
+ if(sky){document.getElementById('bPlay').getAttribute('aria-pressed')==='true'&&document.getElementById('bPlay').click();show()}
+ else{stopRun();soundOff();requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))}}
+$('segLab').onclick=()=>tab(false);$('segSky').onclick=()=>tab(true);
+if(location.hash==='#sky')tab(true);
+}
+</script>
+</body>
+</html>
